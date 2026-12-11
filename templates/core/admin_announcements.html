@@ -1,0 +1,47 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}University Announcements — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl text-[#193653]">Platform Announcements</h1>
+      <p class="text-sm text-[#738092] mt-1">Broadcast academic schedules, examination alerts, and campus-wide updates.</p>
+    </div>
+    <a href="{% url 'core:admin_create_announcement' %}" class="btn-primary px-4 py-2.5 text-sm">
+      <i data-lucide="plus" class="w-4 h-4"></i> New Announcement
+    </a>
+  </div>
+
+  <div class="space-y-4">
+    {% for ann in announcements %}
+      <div class="academic-card p-5 flex items-start justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            {% if ann.is_pinned %}
+              <span class="px-2.5 py-0.5 rounded-full bg-[#C39A58]/20 text-[#9c7636] text-xs font-semibold">Pinned Banner</span>
+            {% endif %}
+            <span class="px-2.5 py-0.5 rounded-none bg-[#193653]/8 text-[#193653] text-xs font-medium">{{ ann.department }}</span>
+            <span class="text-xs text-[#738092]">{{ ann.created_at|date:"M d, Y" }}</span>
+          </div>
+          <h3 class="font-serif text-xl text-[#193653]">{{ ann.title }}</h3>
+          <p class="text-sm text-[#25364A] leading-relaxed">{{ ann.content }}</p>
+        </div>
+        <form action="{% url 'core:admin_delete_announcement' ann.id %}" method="post" onsubmit="return confirm('Delete this announcement?')">
+          {% csrf_token %}
+          <button type="submit" class="p-2 rounded-none text-[#B65353] hover:bg-[#B65353]/10 transition" title="Delete">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    {% empty %}
+      <div class="academic-card p-10 text-center">
+        <i data-lucide="megaphone" class="w-10 h-10 text-[#738092]/50 mx-auto mb-3"></i>
+        <h3 class="font-serif text-xl text-[#193653]">No Announcements Published</h3>
+        <p class="text-sm text-[#738092] mt-1 mb-4">Create an announcement to notify students and faculty members.</p>
+        <a href="{% url 'core:admin_create_announcement' %}" class="btn-primary px-4 py-2 text-xs">Create Announcement</a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

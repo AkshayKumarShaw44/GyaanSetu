@@ -1,0 +1,98 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}{{ profile_user.get_full_name }} — Faculty Profile{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="academic-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+    <div class="flex items-center gap-4">
+      {% if profile and profile.profile_image %}
+        <img src="{{ profile.profile_image.url }}" alt="{{ profile_user.get_full_name }}" class="w-16 h-16 rounded-none object-cover border border-[#C6BFA9]">
+      {% else %}
+        <div class="w-16 h-16 rounded-none bg-[#397B70] text-white font-serif text-2xl flex items-center justify-center">
+          {{ profile_user.get_short_name|slice:":1"|upper }}
+        </div>
+      {% endif %}
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="font-serif text-2xl sm:text-3xl text-[#193653]">{{ profile_user.get_full_name }}</h1>
+          <span class="badge-faculty-verified"><i data-lucide="award" class="w-3 h-3"></i> Faculty</span>
+        </div>
+        {% if profile %}
+          <p class="text-sm text-[#738092] mt-1">
+            {{ profile.designation }} &middot; {{ profile.department }} &middot; Faculty ID: {{ profile.faculty_id }}
+            {% if profile.office_room %} &middot; {{ profile.office_room }}{% endif %}
+          </p>
+          {% if profile.bio %}<p class="text-sm text-[#25364A] mt-2">{{ profile.bio }}</p>{% endif %}
+        {% endif %}
+      </div>
+    </div>
+
+    {% if user.is_authenticated and user == profile_user %}
+      <a href="{% url 'accounts:edit_profile' %}" class="btn-secondary px-4 py-2 text-xs shrink-0">
+        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Profile
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- Stats -->
+  <div class="grid grid-cols-3 gap-4">
+    <div class="academic-card p-4">
+      <p class="text-xs text-[#738092]">Answers Submitted</p>
+      <p class="font-serif text-2xl text-[#193653] mt-1">{{ total_answers }}</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs text-[#738092]">Verified Explanations</p>
+      <p class="font-serif text-2xl text-[#397B70] mt-1">{{ total_verified }}</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs text-[#738092]">Official Study Notes</p>
+      <p class="font-serif text-2xl text-[#C39A58] mt-1">{{ total_materials }}</p>
+    </div>
+  </div>
+
+  <!-- Assigned Subjects -->
+  <section class="academic-card p-5">
+    <h2 class="font-serif text-xl text-[#193653] mb-3">Courses Taught</h2>
+    <div class="flex flex-wrap gap-2">
+      {% for sub in assigned_subjects %}
+        <a href="{% url 'academics:subject_detail' sub.id %}" class="px-3.5 py-2 rounded-none bg-[#F7F5EF] border border-[#C6BFA9] text-xs font-medium text-[#193653] hover:border-[#193653]/30">
+          <span class="font-mono font-semibold">{{ sub.subject_code }}</span> &middot; {{ sub.name }}
+        </a>
+      {% empty %}
+        <p class="text-sm text-[#738092]">No assigned subjects recorded.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Verified Answers & Materials -->
+  <div class="grid lg:grid-cols-2 gap-6">
+    <section class="academic-card p-5">
+      <h2 class="font-serif text-xl text-[#193653] mb-4">Verified Academic Answers</h2>
+      <div class="space-y-2.5">
+        {% for ans in verified_answers %}
+          <a href="{% url 'academics:question_detail' ans.question.id %}#answer-{{ ans.id }}" class="block p-3 rounded-none border border-[#C6BFA9] hover:bg-[#F7F5EF]/60">
+            <p class="text-sm font-medium text-[#193653]">{{ ans.question.title }}</p>
+            <p class="text-xs text-[#738092] mt-1 line-clamp-1">{{ ans.body|truncatewords:18 }}</p>
+          </a>
+        {% empty %}
+          <p class="text-sm text-[#738092]">No verified answers yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="academic-card p-5">
+      <h2 class="font-serif text-xl text-[#193653] mb-4">Published Study Materials</h2>
+      <div class="space-y-2.5">
+        {% for res in uploaded_notes %}
+          <a href="{% url 'resources:resource_detail' res.id %}" class="block p-3 rounded-none border border-[#C6BFA9] hover:bg-[#F7F5EF]/60">
+            <p class="text-sm font-medium text-[#193653]">{{ res.title }}</p>
+            <p class="text-xs text-[#738092] mt-1">{{ res.subject.subject_code }} &middot; {{ res.download_count }} downloads</p>
+          </a>
+        {% empty %}
+          <p class="text-sm text-[#738092]">No materials published yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

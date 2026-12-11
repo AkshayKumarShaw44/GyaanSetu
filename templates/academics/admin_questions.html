@@ -1,0 +1,81 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Question Moderation — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="font-serif text-3xl text-[#193653]">Question Moderation</h1>
+    <p class="text-sm text-[#738092] mt-1">Search, lock/reopen discussions, pin important academic doubts, or remove inappropriate questions.</p>
+  </div>
+
+  <form method="get" class="academic-card p-4 flex flex-wrap gap-3 items-center">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search question title or tags..." class="flex-1 min-w-[200px] px-3.5 py-2 rounded-none border border-[#C6BFA9] text-sm">
+    <select name="subject" class="px-3.5 py-2 rounded-none border border-[#C6BFA9] text-sm bg-white">
+      <option value="">All Subjects</option>
+      {% for sub in subjects %}
+        <option value="{{ sub.id }}" {% if current_subject == sub.id|stringformat:"s" %}selected{% endif %}>{{ sub.subject_code }} — {{ sub.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="status" class="px-3.5 py-2 rounded-none border border-[#C6BFA9] text-sm bg-white">
+      <option value="">All Statuses</option>
+      <option value="open" {% if current_status == 'open' %}selected{% endif %}>Open</option>
+      <option value="resolved" {% if current_status == 'resolved' %}selected{% endif %}>Resolved</option>
+      <option value="closed" {% if current_status == 'closed' %}selected{% endif %}>Locked</option>
+    </select>
+    <button type="submit" class="btn-primary px-4 py-2 text-xs">Filter</button>
+  </form>
+
+  <div class="academic-card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead class="bg-[#F7F5EF] border-b border-[#C6BFA9] text-xs uppercase tracking-wider text-[#738092]">
+          <tr>
+            <th class="px-5 py-3.5 font-semibold">Question</th>
+            <th class="px-5 py-3.5 font-semibold">Subject</th>
+            <th class="px-5 py-3.5 font-semibold">Author</th>
+            <th class="px-5 py-3.5 font-semibold">Status</th>
+            <th class="px-5 py-3.5 font-semibold text-right">Moderation</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E9E7E0]">
+          {% for q in questions %}
+            <tr class="hover:bg-[#F7F5EF]/50">
+              <td class="px-5 py-3.5 max-w-md">
+                <a href="{% url 'academics:question_detail' q.id %}" class="font-semibold text-[#193653] hover:underline line-clamp-1">{{ q.title }}</a>
+                <span class="text-xs text-[#738092]">{{ q.get_answers_count }} answers &middot; {{ q.views }} views</span>
+              </td>
+              <td class="px-5 py-3.5 font-mono text-xs text-[#397B70]">{{ q.subject.subject_code }}</td>
+              <td class="px-5 py-3.5 text-xs text-[#25364A]">{{ q.author.get_full_name }}</td>
+              <td class="px-5 py-3.5">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold
+                  {% if q.status == 'resolved' %}bg-[#39785B]/12 text-[#39785B]
+                  {% elif q.status == 'closed' %}bg-[#B65353]/12 text-[#B65353]
+                  {% else %}bg-[#C39A58]/15 text-[#9c7636]{% endif %}">
+                  {{ q.get_status_display }}
+                </span>
+              </td>
+              <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
+                <form action="{% url 'academics:admin_toggle_question_pin' q.id %}" method="post" class="inline">
+                  {% csrf_token %}
+                  <button type="submit" class="px-2.5 py-1 rounded-none border border-[#C6BFA9] text-xs font-medium text-[#193653] hover:bg-[#F7F5EF]">
+                    {% if q.is_pinned %}Unpin{% else %}Pin{% endif %}
+                  </button>
+                </form>
+                <form action="{% url 'academics:admin_toggle_question_lock' q.id %}" method="post" class="inline">
+                  {% csrf_token %}
+                  <button type="submit" class="px-2.5 py-1 rounded-none border border-[#C6BFA9] text-xs font-medium {% if q.status == 'closed' %}text-[#39785B]{% else %}text-[#B8863B]{% endif %} hover:bg-[#F7F5EF]">
+                    {% if q.status == 'closed' %}Reopen{% else %}Lock{% endif %}
+                  </button>
+                </form>
+                <a href="{% url 'academics:delete_question' q.id %}" class="px-2.5 py-1 rounded-none border border-[#C6BFA9] text-xs font-medium text-[#B65353] hover:bg-[#B65353]/8">Remove</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="px-5 py-10 text-center text-sm text-[#738092]">No questions found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

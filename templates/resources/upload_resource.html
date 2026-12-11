@@ -1,0 +1,41 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Upload Study Material — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+  <div>
+    <a href="{% url 'resources:resource_list' %}" class="text-xs font-medium text-[#738092] hover:text-[#193653] inline-flex items-center gap-1 mb-2">
+      <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Library
+    </a>
+    <h1 class="font-serif text-3xl text-[#193653]">Upload Academic Study Material</h1>
+    <p class="text-sm text-[#738092] mt-1">
+      {% if user.is_student %}
+        Student uploads enter the faculty verification queue before public release.
+      {% else %}
+        Faculty uploads are published immediately as official university material.
+      {% endif %}
+    </p>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="academic-card p-6 space-y-4">
+    {% csrf_token %}
+    {% for field in form %}
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<p class="text-xs text-[#B65353] mt-1">{{ field.errors.0 }}</p>{% endif %}
+      </div>
+    {% endfor %}
+
+    <div class="p-3.5 rounded-none bg-[#F7F5EF] border border-[#C6BFA9] text-xs text-[#738092] flex items-start gap-2.5">
+      <i data-lucide="shield-alert" class="w-4 h-4 text-[#193653] shrink-0 mt-0.5"></i>
+      <span>Allowed formats: PDF, DOC/DOCX, PPT/PPTX, TXT, ZIP up to {{ platform_settings.max_upload_size_mb|default:10 }} MB. File signatures are validated server-side.</span>
+    </div>
+
+    <div class="flex justify-end gap-3 pt-2">
+      <a href="{% url 'resources:resource_list' %}" class="btn-secondary px-4 py-2 text-sm">Cancel</a>
+      <button type="submit" class="btn-primary px-6 py-2.5 text-sm">Upload Material</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

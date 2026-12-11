@@ -1,0 +1,125 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Faculty Dashboard — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl text-[#193653]">Faculty Academic Command</h1>
+      <p class="text-sm text-[#738092] mt-1">
+        {% if profile %}{{ profile.designation }} &middot; {{ profile.department }} &middot; ID: {{ profile.faculty_id }}{% endif %}
+      </p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{% url 'academics:teacher_verification_hub' %}" class="btn-secondary px-4 py-2 text-xs">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#397B70]"></i> Verification Hub
+      </a>
+      <a href="{% url 'resources:upload_resource' %}" class="btn-teal px-4 py-2 text-xs">
+        <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Official Notes
+      </a>
+    </div>
+  </div>
+
+  <!-- Faculty Metrics -->
+  <div class="grid grid-cols-2 lg:grid-cols-6 gap-4">
+    <div class="academic-card p-4">
+      <p class="text-xs font-medium text-[#738092]">Subject Questions</p>
+      <p class="font-serif text-2xl text-[#193653] mt-1">{{ total_questions_count }}</p>
+    </div>
+    <div class="academic-card p-4 border-l-4 border-l-[#B8863B]">
+      <p class="text-xs font-medium text-[#738092]">Unanswered Queue</p>
+      <p class="font-serif text-2xl text-[#B8863B] mt-1">{{ unanswered_count }}</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs font-medium text-[#738092]">Questions Answered</p>
+      <p class="font-serif text-2xl text-[#193653] mt-1">{{ questions_answered_count }}</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs font-medium text-[#738092]">Verified Answers</p>
+      <p class="font-serif text-2xl text-[#397B70] mt-1">{{ verified_count }}</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs font-medium text-[#738092]">Uploaded Notes</p>
+      <p class="font-serif text-2xl text-[#193653] mt-1">{{ my_materials_count }}</p>
+    </div>
+    <div class="academic-card p-4 border-l-4 border-l-[#397B70]">
+      <p class="text-xs font-medium text-[#738092]">Pending Notes</p>
+      <p class="font-serif text-2xl text-[#397B70] mt-1">{{ pending_materials_count }}</p>
+    </div>
+  </div>
+
+  <!-- Assigned Subjects -->
+  <section class="academic-card p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-serif text-xl text-[#193653]">Assigned Subjects</h2>
+      <a href="{% url 'academics:teacher_subjects' %}" class="text-xs font-medium text-[#397B70] hover:underline">Manage subjects</a>
+    </div>
+    <div class="flex flex-wrap gap-2.5">
+      {% for sub in assigned_subjects %}
+        <a href="{% url 'academics:subject_detail' sub.id %}" class="px-3.5 py-2 rounded-none bg-[#F7F5EF] border border-[#C6BFA9] hover:border-[#193653]/30 transition flex items-center gap-2 text-xs">
+          <span class="font-mono font-semibold text-[#193653]">{{ sub.subject_code }}</span>
+          <span class="text-[#25364A] font-medium">{{ sub.name }}</span>
+          <span class="text-[#738092]">(Sem {{ sub.semester }})</span>
+        </a>
+      {% empty %}
+        <p class="text-sm text-[#738092]">No subjects assigned yet. Contact administrator.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Two Column Operations -->
+  <div class="grid lg:grid-cols-12 gap-6">
+    <!-- Unanswered Doubts Queue -->
+    <div class="lg:col-span-7 academic-card p-5">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#C6BFA9]">
+        <h2 class="font-serif text-xl text-[#193653]">Unanswered Student Doubts</h2>
+        <a href="{% url 'academics:teacher_unanswered_queue' %}" class="text-xs font-medium text-[#397B70] hover:underline">Open full queue</a>
+      </div>
+      <div class="space-y-3">
+        {% for q in unanswered_questions %}
+          <div class="p-4 rounded-none border border-[#C6BFA9] hover:bg-[#F7F5EF]/50 transition flex items-center justify-between gap-4">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 text-[11px] text-[#738092] mb-1">
+                <span class="font-mono font-semibold text-[#193653]">{{ q.subject.subject_code }}</span>
+                <span>&middot;</span>
+                <span>{{ q.author.get_full_name }}</span>
+                <span>&middot;</span>
+                <span>{{ q.created_at|timesince }} ago</span>
+              </div>
+              <p class="text-sm font-semibold text-[#193653] truncate">{{ q.title }}</p>
+            </div>
+            <a href="{% url 'academics:question_detail' q.id %}" class="btn-primary px-3 py-1.5 text-xs shrink-0">Answer</a>
+          </div>
+        {% empty %}
+          <div class="py-8 text-center text-sm text-[#738092]">All doubts in your assigned subjects have at least one response.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Pending Material Verifications -->
+    <div class="lg:col-span-5 academic-card p-5">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#C6BFA9]">
+        <h2 class="font-serif text-xl text-[#193653]">Pending Note Verifications</h2>
+        <a href="{% url 'resources:pending_resources_queue' %}" class="text-xs font-medium text-[#397B70] hover:underline">Review queue</a>
+      </div>
+      <div class="space-y-3">
+        {% for res in pending_materials %}
+          <div class="p-3.5 rounded-none border border-[#C6BFA9] bg-[#F7F5EF]/40">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-mono font-semibold text-[#193653]">{{ res.subject.subject_code }}</span>
+              <span class="text-[11px] text-[#B8863B] font-semibold">Pending Review</span>
+            </div>
+            <p class="text-sm font-medium text-[#193653] truncate">{{ res.title }}</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-[11px] text-[#738092]">By {{ res.uploaded_by.get_full_name }}</span>
+              <a href="{% url 'resources:resource_detail' res.id %}" class="text-xs font-semibold text-[#397B70] hover:underline">Inspect &rarr;</a>
+            </div>
+          </div>
+        {% empty %}
+          <div class="py-8 text-center text-sm text-[#738092]">No student study notes awaiting verification.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

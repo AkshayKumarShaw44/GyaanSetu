@@ -1,0 +1,92 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Explore Academic Questions — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl text-[#193653]">Academic Question &amp; Doubt Forum</h1>
+      <p class="text-sm text-[#738092] mt-1">Showing {{ total_count }} peer and faculty-guided discussion{{ total_count|pluralize }}</p>
+    </div>
+    {% if user.is_authenticated %}
+      <a href="{% url 'academics:ask_question' %}" class="btn-primary px-4 py-2.5 text-sm">
+        <i data-lucide="plus" class="w-4 h-4"></i> Ask Question
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- Filter & Sorting Bar -->
+  <form method="get" class="academic-card p-4 space-y-3">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-6 gap-3">
+      <input type="text" name="q" value="{{ search_query }}" placeholder="Search doubts or keywords..."
+        class="lg:col-span-2 px-3.5 py-2 rounded-none border border-[#C6BFA9] text-sm focus:outline-none focus:ring-2 focus:ring-[#193653]">
+
+      <select name="subject" class="px-3 py-2 rounded-none border border-[#C6BFA9] text-sm bg-white">
+        <option value="">All Subjects</option>
+        {% for sub in subjects %}
+          <option value="{{ sub.id }}" {% if current_subject == sub.id|stringformat:"s" %}selected{% endif %}>{{ sub.subject_code }} — {{ sub.name }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="dept" class="px-3 py-2 rounded-none border border-[#C6BFA9] text-sm bg-white">
+        <option value="">All Departments</option>
+        {% for dept in departments %}
+          <option value="{{ dept }}" {% if current_dept == dept %}selected{% endif %}>{{ dept }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="status" class="px-3 py-2 rounded-none border border-[#C6BFA9] text-sm bg-white">
+        <option value="">Any Status</option>
+        <option value="open" {% if current_status == 'open' %}selected{% endif %}>Open / Unsolved</option>
+        <option value="resolved" {% if current_status == 'resolved' %}selected{% endif %}>Solved</option>
+        <option value="unanswered" {% if current_status == 'unanswered' %}selected{% endif %}>Unanswered</option>
+        <option value="teacher_answered" {% if current_status == 'teacher_answered' %}selected{% endif %}>Faculty Answered</option>
+      </select>
+
+      <select name="sort" class="px-3 py-2 rounded-none border border-[#C6BFA9] text-sm bg-white">
+        <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest First</option>
+        <option value="most_voted" {% if current_sort == 'most_voted' %}selected{% endif %}>Most Voted</option>
+        <option value="most_answered" {% if current_sort == 'most_answered' %}selected{% endif %}>Most Answered</option>
+        <option value="recently_active" {% if current_sort == 'recently_active' %}selected{% endif %}>Recently Active</option>
+        <option value="unanswered" {% if current_sort == 'unanswered' %}selected{% endif %}>Unanswered Queue</option>
+        <option value="views" {% if current_sort == 'views' %}selected{% endif %}>Most Viewed</option>
+      </select>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+      <div class="flex items-center gap-2 text-xs text-[#738092]">
+        {% if current_tag %}
+          <span class="px-2.5 py-1 rounded-full bg-[#193653]/8 text-[#193653] font-mono">Tag: #{{ current_tag }}</span>
+        {% endif %}
+        {% if preferred_subject_id and not current_subject %}
+          <a href="?subject={{ preferred_subject_id }}" class="inline-flex items-center gap-1 text-[#397B70] hover:underline font-medium">
+            <i data-lucide="cookie" class="w-3.5 h-3.5"></i> Resume last viewed subject filter
+          </a>
+        {% endif %}
+      </div>
+      <div class="flex items-center gap-2">
+        {% if current_subject or current_dept or current_status or current_tag or search_query %}
+          <a href="{% url 'academics:question_list' %}" class="btn-secondary px-3 py-1.5 text-xs">Clear Filters</a>
+        {% endif %}
+        <button type="submit" class="btn-primary px-4 py-1.5 text-xs">Apply Filters</button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Questions Stream -->
+  <div class="space-y-4">
+    {% for question in questions %}
+      {% include 'components/question_card.html' %}
+    {% empty %}
+      <div class="academic-card p-12 text-center">
+        <i data-lucide="message-circle-question" class="w-10 h-10 text-[#738092]/50 mx-auto mb-3"></i>
+        <h3 class="font-serif text-2xl text-[#193653]">No Academic Questions Found</h3>
+        <p class="text-sm text-[#738092] mt-1 mb-5">Try adjusting your filters or start a new academic discussion.</p>
+        {% if user.is_authenticated %}
+          <a href="{% url 'academics:ask_question' %}" class="btn-primary px-5 py-2.5 text-sm">Ask the First Question</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

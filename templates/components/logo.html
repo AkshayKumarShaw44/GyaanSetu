@@ -1,0 +1,40 @@
+{% comment %}
+Reusable GyaanSetu Crest & Wordmark
+Usage: {% include 'components/logo.html' with variant='dark' size='md' %}
+Variants: 'dark' (for navy backgrounds), 'light' (for ivory/white backgrounds)
+{% endcomment %}
+<div class="inline-flex items-center gap-3 select-none">
+  <svg class="{% if size == 'lg' %}w-11 h-11{% elif size == 'sm' %}w-8 h-8{% else %}w-9 h-9{% endif %} shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    {% if variant == 'dark' %}
+      <rect x="2.5" y="2.5" width="59" height="59" rx="3" fill="#132A42" stroke="#C39A58" stroke-width="2"/>
+      <rect x="6.5" y="6.5" width="51" height="51" rx="1.5" stroke="#C39A58" stroke-opacity="0.35" stroke-width="1"/>
+      <path d="M32 13L35.5 20.5H28.5L32 13Z" fill="#C39A58"/>
+      <circle cx="32" cy="11" r="1.7" fill="#F7F5EF"/>
+      <path d="M13 38V33C13 24.5 21.5 21 32 21C42.5 21 51 24.5 51 33V38" stroke="#F7F5EF" stroke-width="2.4" stroke-linecap="square"/>
+      <path d="M18 38V33.5C18 28 24 25.5 32 25.5C40 25.5 46 28 46 33.5V38" stroke="#C39A58" stroke-width="1.6"/>
+      <path d="M11 38H20M44 38H53" stroke="#F7F5EF" stroke-width="2"/>
+      <path d="M16 42.5C21 40.5 27.5 41 32 44C36.5 41 43 40.5 48 42.5V50C43 48 36.5 48.5 32 51C27.5 48.5 21 48 16 50V42.5Z" fill="#397B70" stroke="#F7F5EF" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M32 44V51" stroke="#F7F5EF" stroke-width="1.5"/>
+    {% else %}
+      <rect x="2.5" y="2.5" width="59" height="59" rx="3" fill="#193653" stroke="#193653" stroke-width="2"/>
+      <rect x="6.5" y="6.5" width="51" height="51" rx="1.5" stroke="#C39A58" stroke-opacity="0.5" stroke-width="1"/>
+      <path d="M32 13L35.5 20.5H28.5L32 13Z" fill="#C39A58"/>
+      <circle cx="32" cy="11" r="1.7" fill="#F7F5EF"/>
+      <path d="M13 38V33C13 24.5 21.5 21 32 21C42.5 21 51 24.5 51 33V38" stroke="#F7F5EF" stroke-width="2.4" stroke-linecap="square"/>
+      <path d="M18 38V33.5C18 28 24 25.5 32 25.5C40 25.5 46 28 46 33.5V38" stroke="#C39A58" stroke-width="1.6"/>
+      <path d="M11 38H20M44 38H53" stroke="#F7F5EF" stroke-width="2"/>
+      <path d="M16 42.5C21 40.5 27.5 41 32 44C36.5 41 43 40.5 48 42.5V50C43 48 36.5 48.5 32 51C27.5 48.5 21 48 16 50V42.5Z" fill="#397B70" stroke="#F7F5EF" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M32 44V51" stroke="#F7F5EF" stroke-width="1.5"/>
+    {% endif %}
+  </svg>
+  <div>
+    <span class="font-serif {% if size == 'lg' %}text-2xl{% else %}text-lg sm:text-xl{% endif %} tracking-tight {% if variant == 'dark' %}text-white{% else %}text-[#193653]{% endif %} block leading-none">
+      GyaanSetu
+    </span>
+    {% if subtitle %}
+      <span class="text-[9px] uppercase tracking-[0.18em] {% if variant == 'dark' %}text-[#C39A58]{% else %}text-[#738092]{% endif %} font-semibold block mt-1">
+        {{ subtitle }}
+      </span>
+    {% endif %}
+  </div>
+</div>

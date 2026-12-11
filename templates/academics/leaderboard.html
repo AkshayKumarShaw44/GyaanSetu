@@ -1,0 +1,101 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Academic Leaderboard — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl text-[#193653]">Academic Honor Roll &amp; Leaderboard</h1>
+      <p class="text-sm text-[#738092] mt-1">Merit rankings computed dynamically from peer answers, accepted solutions, and faculty-verified contributions.</p>
+    </div>
+  </div>
+
+  <!-- Period & Subject Tabs -->
+  <form method="get" class="academic-card p-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap gap-2 text-xs">
+      <a href="?period=all_time{% if current_subject %}&subject={{ current_subject }}{% endif %}" class="px-3.5 py-2 rounded-none border {% if current_period == 'all_time' %}bg-[#193653] text-white border-[#193653]{% else %}bg-white border-[#C6BFA9] text-[#25364A]{% endif %} font-medium">All-Time</a>
+      <a href="?period=monthly{% if current_subject %}&subject={{ current_subject }}{% endif %}" class="px-3.5 py-2 rounded-none border {% if current_period == 'monthly' %}bg-[#193653] text-white border-[#193653]{% else %}bg-white border-[#C6BFA9] text-[#25364A]{% endif %} font-medium">Monthly</a>
+      <a href="?period=weekly{% if current_subject %}&subject={{ current_subject }}{% endif %}" class="px-3.5 py-2 rounded-none border {% if current_period == 'weekly' %}bg-[#193653] text-white border-[#193653]{% else %}bg-white border-[#C6BFA9] text-[#25364A]{% endif %} font-medium">Weekly</a>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <input type="hidden" name="period" value="{{ current_period }}">
+      <select name="subject" onchange="this.form.submit()" class="px-3.5 py-2 rounded-none border border-[#C6BFA9] text-xs bg-white">
+        <option value="">All Subjects (University-Wide)</option>
+        {% for sub in subjects %}
+          <option value="{{ sub.id }}" {% if current_subject == sub.id|stringformat:"s" %}selected{% endif %}>{{ sub.subject_code }} — {{ sub.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+
+  <div class="grid lg:grid-cols-12 gap-6">
+    <!-- Top Student Contributors -->
+    <div class="lg:col-span-8 academic-card overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#C6BFA9] bg-[#F7F5EF]/50 flex items-center justify-between">
+        <h2 class="font-serif text-xl text-[#193653]">Top Student Contributors</h2>
+        <span class="text-xs text-[#738092]">Live database rankings</span>
+      </div>
+      <div class="divide-y divide-[#E9E7E0]">
+        {% for entry in board_entries %}
+          <div class="px-5 py-4 flex items-center justify-between gap-4 hover:bg-[#F7F5EF]/40 transition">
+            <div class="flex items-center gap-3.5">
+              <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold
+                {% if forloop.counter == 1 %}bg-[#C39A58] text-white
+                {% elif forloop.counter == 2 %}bg-[#193653] text-white
+                {% elif forloop.counter == 3 %}bg-[#397B70] text-white
+                {% else %}bg-[#F7F5EF] border border-[#C6BFA9] text-[#738092]{% endif %}">
+                {{ forloop.counter }}
+              </span>
+              <div>
+                <a href="{% url 'accounts:student_public_profile' entry.user.username %}" class="text-sm font-semibold text-[#193653] hover:underline">{{ entry.user.get_full_name }}</a>
+                <p class="text-xs text-[#738092]">{{ entry.profile.department }} &middot; {{ entry.questions }} Qs &middot; {{ entry.answers }} Answers &middot; {{ entry.verified }} Verified</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-[#C39A58]/15 text-[#9c7636] text-xs font-bold shrink-0">
+              {{ entry.points }} pts
+            </span>
+          </div>
+        {% empty %}
+          <div class="p-8 text-center text-sm text-[#738092]">No contributor activity found for this period or subject.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Achievements & Faculty Mentors -->
+    <div class="lg:col-span-4 space-y-6">
+      <section class="academic-card p-5">
+        <h2 class="font-serif text-xl text-[#193653] mb-3">Academic Badges</h2>
+        <div class="space-y-2.5">
+          {% for ach in achievements %}
+            <div class="p-3 rounded-none bg-[#F7F5EF]/70 border border-[#C6BFA9] flex items-start gap-2.5">
+              <i data-lucide="{{ ach.icon|default:'award' }}" class="w-4 h-4 text-[#C39A58] shrink-0 mt-0.5"></i>
+              <div>
+                <p class="text-xs font-semibold text-[#193653]">{{ ach.title }}</p>
+                <p class="text-[11px] text-[#738092]">{{ ach.description }}</p>
+              </div>
+            </div>
+          {% empty %}
+            <p class="text-xs text-[#738092]">Achievements are awarded automatically on contributions.</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="academic-card p-5">
+        <h2 class="font-serif text-xl text-[#193653] mb-3">Top Guiding Faculty</h2>
+        <div class="space-y-2.5">
+          {% for tp in top_teachers %}
+            <a href="{% url 'accounts:teacher_public_profile' tp.user.username %}" class="flex items-center justify-between p-2.5 rounded-none border border-[#C6BFA9] hover:bg-[#F7F5EF]/60 text-xs">
+              <div>
+                <p class="font-semibold text-[#193653]">{{ tp.user.get_full_name }}</p>
+                <p class="text-[#738092]">{{ tp.department }}</p>
+              </div>
+              <span class="font-semibold text-[#397B70]">{{ tp.reputation_points }} pts</span>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

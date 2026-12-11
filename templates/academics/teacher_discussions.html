@@ -1,0 +1,19 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Student Discussions — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="font-serif text-3xl text-[#193653]">Recent Student Discussions</h1>
+    <p class="text-sm text-[#738092] mt-1">Active academic threads across your assigned subjects.</p>
+  </div>
+
+  <div class="space-y-4">
+    {% for question in questions %}
+      {% include 'components/question_card.html' %}
+    {% empty %}
+      <div class="academic-card p-10 text-center text-sm text-[#738092]">No student discussions found in your subjects yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

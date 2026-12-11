@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="3" y="3" width="58" height="58" rx="4" fill="#193653" stroke="#C39A58" stroke-width="2"/>
+  <rect x="7" y="7" width="50" height="50" rx="2" stroke="#C39A58" stroke-opacity="0.4" stroke-width="1"/>
+  <!-- Keystone / Quill Nib / Beacon -->
+  <path d="M32 13L35.5 21H28.5L32 13Z" fill="#C39A58"/>
+  <circle cx="32" cy="11.5" r="1.8" fill="#F7F5EF"/>
+  <!-- Setu (Classical Bridge Arch) -->
+  <path d="M13 38V33C13 24.5 21.5 21 32 21C42.5 21 51 24.5 51 33V38" stroke="#F7F5EF" stroke-width="2.4" stroke-linecap="square"/>
+  <path d="M18 38V33.5C18 28 24 25.5 32 25.5C40 25.5 46 28 46 33.5V38" stroke="#C39A58" stroke-width="1.6"/>
+  <!-- Bridge Pillars -->
+  <path d="M11 38H20M44 38H53" stroke="#F7F5EF" stroke-width="2"/>
+  <!-- Gyaan (Open Scholarly Folio) -->
+  <path d="M16 42.5C21 40.5 27.5 41 32 44C36.5 41 43 40.5 48 42.5V50C43 48 36.5 48.5 32 51C27.5 48.5 21 48 16 50V42.5Z" fill="#397B70" stroke="#F7F5EF" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M32 44V51" stroke="#F7F5EF" stroke-width="1.5"/>
+</svg>

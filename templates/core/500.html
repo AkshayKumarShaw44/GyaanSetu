@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Server Notice — GyaanSetu{% endblock %}
+
+{% block layout %}
+<div class="min-h-screen flex items-center justify-center p-6">
+  <div class="academic-card max-w-md w-full p-8 text-center">
+    <div class="w-14 h-14 rounded-none bg-[#B8863B]/12 text-[#B8863B] flex items-center justify-center mx-auto mb-5">
+      <i data-lucide="server-crash" class="w-7 h-7"></i>
+    </div>
+    <span class="text-xs font-semibold uppercase tracking-widest text-[#B8863B]">500 &middot; Internal Error</span>
+    <h1 class="font-serif text-3xl text-[#193653] mt-2 mb-3">Temporary Service Interruption</h1>
+    <p class="text-sm text-[#738092] leading-relaxed mb-6">
+      Something unexpected occurred while processing your academic request. Please try again shortly.
+    </p>
+    <a href="{% url 'core:landing' %}" class="btn-primary px-5 py-2.5 text-sm">Return Home</a>
+  </div>
+</div>
+{% endblock %}

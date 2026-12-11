@@ -1,0 +1,76 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Platform Settings — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="font-serif text-3xl text-[#193653]">University Platform Settings</h1>
+      <p class="text-sm text-[#738092] mt-1">Configure institutional identity, departments, semesters, and security limits.</p>
+    </div>
+    <a href="{% url 'core:admin_audit_logs' %}" class="btn-secondary px-3.5 py-2 text-xs">
+      <i data-lucide="scroll-text" class="w-3.5 h-3.5"></i> Audit Logs
+    </a>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="academic-card p-6 space-y-5">
+    {% csrf_token %}
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">University Name</label>
+        <input type="text" name="university_name" value="{{ settings.university_name }}" required class="w-full px-4 py-2.5 rounded-none border border-[#C6BFA9] text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">Academic Session</label>
+        <input type="text" name="academic_session" value="{{ settings.academic_session }}" required class="w-full px-4 py-2.5 rounded-none border border-[#C6BFA9] text-sm">
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">Platform Tagline</label>
+      <input type="text" name="tagline" value="{{ settings.tagline }}" class="w-full px-4 py-2.5 rounded-none border border-[#C6BFA9] text-sm">
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">Academic Support Email</label>
+        <input type="email" name="contact_email" value="{{ settings.contact_email }}" class="w-full px-4 py-2.5 rounded-none border border-[#C6BFA9] text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">Max Upload Size (MB)</label>
+        <input type="number" name="max_upload_size_mb" value="{{ settings.max_upload_size_mb }}" min="1" max="50" class="w-full px-4 py-2.5 rounded-none border border-[#C6BFA9] text-sm">
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">Academic Departments (Comma-Separated)</label>
+      <textarea name="departments_list" rows="3" class="w-full px-4 py-2.5 rounded-none border border-[#C6BFA9] text-sm">{{ settings.departments_list }}</textarea>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">Semester Structure Information</label>
+      <input type="text" name="semesters_info" value="{{ settings.semesters_info }}" class="w-full px-4 py-2.5 rounded-none border border-[#C6BFA9] text-sm">
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">University Crest / Logo (Optional)</label>
+      <input type="file" name="logo" accept="image/*" class="text-sm text-[#738092]">
+    </div>
+
+    <div class="space-y-2.5 pt-2 border-t border-[#C6BFA9]">
+      <label class="flex items-center gap-2.5 text-sm text-[#25364A] cursor-pointer">
+        <input type="checkbox" name="enable_peer_answers" {% if settings.enable_peer_answers %}checked{% endif %} class="w-4 h-4 rounded text-[#193653]">
+        <span>Allow students to contribute peer answers (subject to faculty verification)</span>
+      </label>
+      <label class="flex items-center gap-2.5 text-sm text-[#25364A] cursor-pointer">
+        <input type="checkbox" name="enable_student_uploads" {% if settings.enable_student_uploads %}checked{% endif %} class="w-4 h-4 rounded text-[#193653]">
+        <span>Allow students to submit study materials to the faculty approval queue</span>
+      </label>
+    </div>
+
+    <div class="flex justify-end pt-3">
+      <button type="submit" class="btn-primary px-5 py-2.5 text-sm">Save Configuration</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

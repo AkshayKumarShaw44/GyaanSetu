@@ -1,0 +1,38 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Saved Bookmarks — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="font-serif text-3xl text-[#193653]">Saved Academic Bookmarks</h1>
+    <p class="text-sm text-[#738092] mt-1">Quick access to your bookmarked discussions and verified study materials.</p>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6">
+    <section class="space-y-3">
+      <h2 class="font-serif text-xl text-[#193653]">Bookmarked Questions ({{ saved_questions|length }})</h2>
+      {% for question in saved_questions %}
+        {% include 'components/question_card.html' %}
+      {% empty %}
+        <div class="academic-card p-8 text-center text-sm text-[#738092]">No bookmarked questions yet.</div>
+      {% endfor %}
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-serif text-xl text-[#193653]">Bookmarked Study Materials ({{ saved_resources|length }})</h2>
+      {% for res in saved_resources %}
+        <a href="{% url 'resources:resource_detail' res.id %}" class="academic-card p-5 block">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-mono font-semibold text-[#193653]">{{ res.subject.subject_code }}</span>
+            <span class="badge-faculty-verified">{{ res.get_resource_type_display }}</span>
+          </div>
+          <h3 class="font-serif text-lg text-[#193653]">{{ res.title }}</h3>
+          <p class="text-xs text-[#738092] mt-1">{{ res.unit }} &middot; {{ res.formatted_size }}</p>
+        </a>
+      {% empty %}
+        <div class="academic-card p-8 text-center text-sm text-[#738092]">No bookmarked study materials yet.</div>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

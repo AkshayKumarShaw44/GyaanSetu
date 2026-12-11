@@ -1,0 +1,73 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Academic Subjects Directory — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl text-[#193653]">Academic Subjects Directory</h1>
+      <p class="text-sm text-[#738092] mt-1">Explore courses, follow subjects for updates, and access subject-specific notes and doubts.</p>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <form method="get" class="academic-card p-4 flex flex-wrap gap-3 items-center">
+    <select name="dept" class="px-3.5 py-2 rounded-none border border-[#C6BFA9] text-sm bg-white">
+      <option value="">All Departments</option>
+      {% for dept in departments %}
+        <option value="{{ dept }}" {% if current_dept == dept %}selected{% endif %}>{{ dept }}</option>
+      {% endfor %}
+    </select>
+    <select name="sem" class="px-3.5 py-2 rounded-none border border-[#C6BFA9] text-sm bg-white">
+      <option value="">All Semesters</option>
+      {% for s in "12345678" %}
+        <option value="{{ s }}" {% if current_sem == s %}selected{% endif %}>Semester {{ s }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-primary px-4 py-2 text-xs">Filter Subjects</button>
+    {% if current_dept or current_sem %}
+      <a href="{% url 'academics:subject_list' %}" class="text-xs text-[#738092] hover:text-[#193653]">Clear</a>
+    {% endif %}
+  </form>
+
+  <!-- Subjects Grid -->
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% for sub in subjects %}
+      <div class="academic-card p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-1 rounded-none bg-[#193653]/8 text-[#193653] font-mono text-xs font-semibold">{{ sub.subject_code }}</span>
+            <span class="text-xs text-[#738092] font-medium">Semester {{ sub.semester }}</span>
+          </div>
+          <h3 class="font-serif text-xl text-[#193653] mb-1">
+            <a href="{% url 'academics:subject_detail' sub.id %}" class="hover:text-[#397B70] transition">{{ sub.name }}</a>
+          </h3>
+          <p class="text-xs text-[#397B70] font-medium mb-2">{{ sub.department }}</p>
+          <p class="text-xs text-[#738092] line-clamp-2 leading-relaxed mb-4">{{ sub.description|default:"Comprehensive university curriculum and peer Q&A forum." }}</p>
+        </div>
+
+        <div class="pt-3 border-t border-[#C6BFA9] flex items-center justify-between text-xs">
+          <div class="text-[#738092]">
+            <strong class="text-[#193653]">{{ sub.get_questions_count }}</strong> Qs &middot;
+            <strong class="text-[#397B70]">{{ sub.get_resources_count }}</strong> Notes
+          </div>
+          <div class="flex items-center gap-2">
+            {% if user.is_authenticated %}
+              <form action="{% url 'academics:toggle_subject_follow' sub.id %}" method="post" class="inline">
+                {% csrf_token %}
+                <button type="submit" class="px-2.5 py-1 rounded-none border text-xs font-medium transition
+                  {% if sub.id in followed_subject_ids %}bg-[#397B70] text-white border-[#397B70]{% else %}border-[#C6BFA9] text-[#193653] hover:bg-[#F7F5EF]{% endif %}">
+                  {% if sub.id in followed_subject_ids %}Following{% else %}Follow{% endif %}
+                </button>
+              </form>
+            {% endif %}
+            <a href="{% url 'academics:subject_detail' sub.id %}" class="text-[#193653] font-semibold hover:underline">Open &rarr;</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-span-full academic-card p-10 text-center text-sm text-[#738092]">No academic subjects found.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

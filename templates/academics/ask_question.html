@@ -1,0 +1,71 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Ask an Academic Question — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+  <div>
+    <h1 class="font-serif text-3xl text-[#193653]">Ask an Academic Question</h1>
+    <p class="text-sm text-[#738092] mt-1">Be clear and specific so faculty and peers can provide accurate guidance.</p>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="academic-card p-6 space-y-5">
+    {% csrf_token %}
+    <div>
+      <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">Question Title</label>
+      {{ form.title }}
+      {% if form.title.errors %}<p class="text-xs text-[#B65353] mt-1">{{ form.title.errors.0 }}</p>{% endif %}
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">Academic Subject</label>
+      {{ form.subject }}
+      {% if form.subject.errors %}<p class="text-xs text-[#B65353] mt-1">{{ form.subject.errors.0 }}</p>{% endif %}
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between mb-1.5">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092]">Detailed Description (Markdown Supported)</label>
+        <div class="flex gap-1.5 text-[11px]">
+          <button type="button" onclick="insertMarkdown('**bold**')" class="px-2 py-0.5 rounded border border-[#C6BFA9] bg-[#F7F5EF] font-semibold">B</button>
+          <button type="button" onclick="insertMarkdown('*italic*')" class="px-2 py-0.5 rounded border border-[#C6BFA9] bg-[#F7F5EF] italic">I</button>
+          <button type="button" onclick="insertMarkdown('`code`')" class="px-2 py-0.5 rounded border border-[#C6BFA9] bg-[#F7F5EF] font-mono">&lt;/&gt;</button>
+        </div>
+      </div>
+      {{ form.description }}
+      {% if form.description.errors %}<p class="text-xs text-[#B65353] mt-1">{{ form.description.errors.0 }}</p>{% endif %}
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">Code / Formula Snippet (Optional)</label>
+      {{ form.code_snippet }}
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">Topic Tags</label>
+        {{ form.tags }}
+      </div>
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">Optional Image / Diagram</label>
+        {{ form.attachment }}
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-3 pt-3 border-t border-[#C6BFA9]">
+      <a href="{% url 'academics:question_list' %}" class="btn-secondary px-4 py-2.5 text-sm">Cancel</a>
+      <button type="submit" class="btn-primary px-6 py-2.5 text-sm">Publish Question</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  function insertMarkdown(snippet) {
+    const textarea = document.getElementById('{{ form.description.id_for_label }}');
+    if (!textarea) return;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    textarea.value = textarea.value.substring(0, start) + snippet + textarea.value.substring(end);
+    textarea.focus();
+  }
+</script>
+{% endblock %}

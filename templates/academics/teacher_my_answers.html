@@ -1,0 +1,35 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}My Faculty Answers — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="font-serif text-3xl text-[#193653]">My Submitted Answers</h1>
+    <p class="text-sm text-[#738092] mt-1">{{ total_count }} explanations authored &middot; {{ verified_count }} verified &middot; {{ accepted_count }} accepted by students.</p>
+  </div>
+
+  <div class="space-y-4">
+    {% for ans in answers %}
+      <div class="academic-card p-5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-mono font-semibold text-[#193653]">{{ ans.question.subject.subject_code }}</span>
+          <div class="flex items-center gap-2">
+            {% if ans.is_faculty_verified %}<span class="badge-faculty-verified">Verified by Faculty</span>{% endif %}
+            {% if ans.is_accepted %}<span class="px-2.5 py-0.5 rounded-full bg-[#39785B]/12 text-[#39785B] text-xs font-semibold">Accepted</span>{% endif %}
+          </div>
+        </div>
+        <h3 class="font-serif text-xl text-[#193653]">
+          <a href="{% url 'academics:question_detail' ans.question.id %}#answer-{{ ans.id }}" class="hover:text-[#397B70] transition">{{ ans.question.title }}</a>
+        </h3>
+        <p class="text-sm text-[#738092] line-clamp-2">{{ ans.body|truncatewords:30 }}</p>
+        <div class="flex items-center justify-between pt-2 text-xs text-[#738092]">
+          <span>{{ ans.upvotes_count }} upvotes &middot; {{ ans.created_at|date:"M d, Y" }}</span>
+          <a href="{% url 'academics:edit_answer' ans.id %}" class="text-[#193653] font-medium hover:underline">Edit Answer</a>
+        </div>
+      </div>
+    {% empty %}
+      <div class="academic-card p-10 text-center text-sm text-[#738092]">You have not submitted any academic answers yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

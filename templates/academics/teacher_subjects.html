@@ -1,0 +1,39 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}My Assigned Subjects — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="font-serif text-3xl text-[#193653]">Subject Academic Management</h1>
+    <p class="text-sm text-[#738092] mt-1">Manage questions, official lecture notes, and verification queues for your assigned courses.</p>
+  </div>
+
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% for sub in subjects %}
+      <div class="academic-card p-5 flex flex-col justify-between space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-0.5 rounded bg-[#193653]/8 text-[#193653] font-mono text-xs font-semibold">{{ sub.subject_code }}</span>
+            <span class="text-xs text-[#738092]">Semester {{ sub.semester }}</span>
+          </div>
+          <h3 class="font-serif text-xl text-[#193653]">{{ sub.name }}</h3>
+          <p class="text-xs text-[#738092] mt-1">{{ sub.department }}</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center bg-[#F7F5EF] p-2.5 rounded-none border border-[#C6BFA9] text-xs">
+          <div><strong class="text-[#193653] block">{{ sub.get_questions_count }}</strong><span class="text-[10px] text-[#738092]">Total Qs</span></div>
+          <div><strong class="text-[#B8863B] block">{{ sub.get_unanswered_count }}</strong><span class="text-[10px] text-[#738092]">Unanswered</span></div>
+          <div><strong class="text-[#397B70] block">{{ sub.get_resources_count }}</strong><span class="text-[10px] text-[#738092]">Notes</span></div>
+        </div>
+
+        <div class="flex gap-2">
+          <a href="{% url 'academics:subject_detail' sub.id %}" class="btn-secondary flex-1 py-2 text-xs">Open Portal</a>
+          <a href="{% url 'resources:upload_resource' %}?subject={{ sub.id }}" class="btn-teal flex-1 py-2 text-xs">Upload Notes</a>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-span-full academic-card p-10 text-center text-sm text-[#738092]">No subjects assigned to your faculty profile yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

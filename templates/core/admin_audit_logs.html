@@ -1,0 +1,41 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}System Audit Trail — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="font-serif text-3xl text-[#193653]">Administrative Audit Log</h1>
+      <p class="text-sm text-[#738092] mt-1">Chronological record of security, moderation, and academic verification events.</p>
+    </div>
+    <a href="{% url 'core:admin_settings' %}" class="btn-secondary px-4 py-2 text-xs">Platform Settings</a>
+  </div>
+
+  <div class="academic-card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead class="bg-[#F7F5EF] border-b border-[#C6BFA9] text-xs uppercase tracking-wider text-[#738092]">
+          <tr>
+            <th class="px-5 py-3.5 font-semibold">Timestamp</th>
+            <th class="px-5 py-3.5 font-semibold">Actor</th>
+            <th class="px-5 py-3.5 font-semibold">Action</th>
+            <th class="px-5 py-3.5 font-semibold">Details</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E9E7E0]">
+          {% for log in logs %}
+            <tr class="hover:bg-[#F7F5EF]/50 transition">
+              <td class="px-5 py-3 text-xs text-[#738092] whitespace-nowrap font-mono">{{ log.created_at|date:"Y-m-d H:i" }}</td>
+              <td class="px-5 py-3 text-xs font-medium text-[#193653]">{{ log.user.username|default:"System" }}</td>
+              <td class="px-5 py-3"><span class="px-2.5 py-0.5 rounded-full bg-[#193653]/8 text-[#193653] text-xs font-medium">{{ log.action_type }}</span></td>
+              <td class="px-5 py-3 text-xs text-[#25364A]">{{ log.description }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="px-5 py-8 text-center text-sm text-[#738092]">No audit entries recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

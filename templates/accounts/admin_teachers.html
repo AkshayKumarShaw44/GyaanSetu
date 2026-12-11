@@ -1,0 +1,76 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Faculty Directory — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl text-[#193653]">Faculty Management</h1>
+      <p class="text-sm text-[#738092] mt-1">Manage {{ total_count }} university faculty account{{ total_count|pluralize }}, assigned subjects, and verification authority.</p>
+    </div>
+    <a href="{% url 'accounts:admin_register_teacher' %}" class="btn-primary px-4 py-2.5 text-sm">
+      <i data-lucide="user-plus" class="w-4 h-4"></i> Register Faculty
+    </a>
+  </div>
+
+  <form method="get" class="academic-card p-4 flex flex-wrap gap-3 items-center">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search by name, faculty ID, username, or email..."
+      class="flex-1 min-w-[220px] px-3.5 py-2 rounded-none border border-[#C6BFA9] text-sm focus:outline-none focus:ring-2 focus:ring-[#193653]">
+    <select name="dept" class="px-3.5 py-2 rounded-none border border-[#C6BFA9] text-sm bg-white">
+      <option value="">All Departments</option>
+      {% for dept in platform_settings.get_departments %}
+        <option value="{{ dept }}" {% if dept_filter == dept %}selected{% endif %}>{{ dept }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-secondary px-4 py-2 text-sm">Filter</button>
+  </form>
+
+  <div class="academic-card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead class="bg-[#F7F5EF] border-b border-[#C6BFA9] text-xs uppercase tracking-wider text-[#738092]">
+          <tr>
+            <th class="px-5 py-3.5 font-semibold">Faculty Member</th>
+            <th class="px-5 py-3.5 font-semibold">Faculty ID</th>
+            <th class="px-5 py-3.5 font-semibold">Department &amp; Rank</th>
+            <th class="px-5 py-3.5 font-semibold">Status</th>
+            <th class="px-5 py-3.5 font-semibold text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E9E7E0]">
+          {% for tp in teachers %}
+            <tr class="hover:bg-[#F7F5EF]/50 transition">
+              <td class="px-5 py-3.5">
+                <a href="{% url 'accounts:teacher_public_profile' tp.user.username %}" class="font-semibold text-[#193653] hover:underline block">{{ tp.user.get_full_name }}</a>
+                <span class="text-xs text-[#738092]">{{ tp.user.email }}</span>
+              </td>
+              <td class="px-5 py-3.5 font-mono text-xs text-[#25364A]">{{ tp.faculty_id }}</td>
+              <td class="px-5 py-3.5 text-xs text-[#25364A]">
+                {{ tp.designation }} &middot; <span class="text-[#738092]">{{ tp.department }}</span>
+              </td>
+              <td class="px-5 py-3.5">
+                {% if tp.user.is_active %}
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#39785B]/12 text-[#39785B] text-xs font-semibold">Active</span>
+                {% else %}
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#B65353]/12 text-[#B65353] text-xs font-semibold">Inactive</span>
+                {% endif %}
+              </td>
+              <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-2">
+                <a href="{% url 'accounts:admin_edit_teacher' tp.user.id %}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-none border border-[#C6BFA9] text-xs font-medium text-[#193653] hover:bg-[#F7F5EF]">Edit &amp; Subjects</a>
+                <form action="{% url 'accounts:admin_toggle_teacher_status' tp.user.id %}" method="post" class="inline">
+                  {% csrf_token %}
+                  <button type="submit" class="px-2.5 py-1 rounded-none border border-[#C6BFA9] text-xs font-medium {% if tp.user.is_active %}text-[#B65353]{% else %}text-[#39785B]{% endif %} hover:bg-[#F7F5EF]">
+                    {% if tp.user.is_active %}Deactivate{% else %}Activate{% endif %}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="px-5 py-10 text-center text-sm text-[#738092]">No faculty accounts found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

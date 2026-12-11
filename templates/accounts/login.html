@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}University Login — GyaanSetu{% endblock %}
+
+{% block layout %}
+<div class="min-h-screen flex flex-col lg:flex-row">
+  <!-- Left Academic Brand Panel -->
+  <div class="lg:w-5/12 bg-[#193653] text-white p-8 sm:p-12 flex flex-col justify-between">
+    <div>
+      <a href="{% url 'core:landing' %}" class="inline-block mb-12">
+        {% include 'components/logo.html' with variant='dark' size='lg' subtitle='University Academic Portal' %}
+      </a>
+      <h1 class="font-serif text-3xl sm:text-4xl leading-tight mb-4">
+        Connecting Knowledge,<br>Empowering Students.
+      </h1>
+      <p class="text-sm text-white/75 leading-relaxed max-w-md">
+        Sign in with your university-provisioned Student Enrollment ID, Faculty ID, or institutional email. Your academic portal role is determined securely by the server.
+      </p>
+    </div>
+
+    <div class="hidden lg:block pt-8 border-t border-white/10 space-y-3 text-xs text-white/70">
+      <div class="flex items-center gap-2.5"><i data-lucide="shield-check" class="w-4 h-4 text-[#397B70]"></i> Faculty-Verified Academic Answers &amp; Notes</div>
+      <div class="flex items-center gap-2.5"><i data-lucide="lock" class="w-4 h-4 text-[#C39A58]"></i> Role-Based Institutional Access Control</div>
+    </div>
+  </div>
+
+  <!-- Right Login Form -->
+  <div class="flex-1 flex items-center justify-center p-6 sm:p-12 bg-[#F7F5EF]">
+    <div class="w-full max-w-md">
+      <div class="academic-card p-8">
+        <div class="mb-7">
+          <h2 class="font-serif text-3xl text-[#193653]">Sign In</h2>
+          <p class="text-sm text-[#738092] mt-1">Enter your GyaanSetu academic credentials</p>
+        </div>
+
+        <form method="post" class="space-y-5">
+          {% csrf_token %}
+          <div>
+            <label for="{{ form.login_id.id_for_label }}" class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">
+              {{ form.login_id.label }}
+            </label>
+            {{ form.login_id }}
+            {% if form.login_id.errors %}
+              <p class="text-xs text-[#B65353] mt-1">{{ form.login_id.errors.0 }}</p>
+            {% endif %}
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="{{ form.password.id_for_label }}" class="block text-xs font-semibold uppercase tracking-wider text-[#738092]">
+                Password
+              </label>
+              <a href="{% url 'accounts:password_reset' %}" class="text-xs font-medium text-[#397B70] hover:underline">Forgot password?</a>
+            </div>
+            <div class="relative">
+              {{ form.password }}
+              <button type="button" id="toggle-password-btn" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#738092] hover:text-[#193653]" aria-label="Show or hide password">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+            {% if form.password.errors %}
+              <p class="text-xs text-[#B65353] mt-1">{{ form.password.errors.0 }}</p>
+            {% endif %}
+          </div>
+
+          <div class="flex items-center justify-between">
+            <label class="flex items-center gap-2 text-xs text-[#25364A] cursor-pointer">
+              {{ form.remember_me }}
+              <span>{{ form.remember_me.label }}</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn-primary w-full py-3 text-sm font-medium">
+            Sign In to Portal <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-[#C6BFA9] text-center">
+          <p class="text-xs text-[#738092] leading-relaxed">
+            New student or faculty member? Accounts are provisioned exclusively by your University Administrator.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('toggle-password-btn')?.addEventListener('click', function () {
+    const pwdInput = document.getElementById('{{ form.password.id_for_label }}');
+    if (pwdInput) {
+      pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+    }
+  });
+</script>
+{% endblock %}

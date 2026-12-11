@@ -1,0 +1,70 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Content Moderation Reports — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl text-[#193653]">Content Moderation Queue</h1>
+      <p class="text-sm text-[#738092] mt-1">Investigate flagged questions, answers, and study materials across the university.</p>
+    </div>
+    <div class="flex gap-2 text-xs">
+      <a href="?status=pending" class="px-3.5 py-2 rounded-none border {% if status_filter == 'pending' %}bg-[#193653] text-white border-[#193653]{% else %}bg-white border-[#C6BFA9] text-[#25364A]{% endif %} font-medium">Pending ({{ pending_count }})</a>
+      <a href="?status=action_taken" class="px-3.5 py-2 rounded-none border {% if status_filter == 'action_taken' %}bg-[#193653] text-white border-[#193653]{% else %}bg-white border-[#C6BFA9] text-[#25364A]{% endif %} font-medium">Action Taken</a>
+      <a href="?status=dismissed" class="px-3.5 py-2 rounded-none border {% if status_filter == 'dismissed' %}bg-[#193653] text-white border-[#193653]{% else %}bg-white border-[#C6BFA9] text-[#25364A]{% endif %} font-medium">Dismissed</a>
+      <a href="?status=all" class="px-3.5 py-2 rounded-none border {% if status_filter == 'all' %}bg-[#193653] text-white border-[#193653]{% else %}bg-white border-[#C6BFA9] text-[#25364A]{% endif %} font-medium">All</a>
+    </div>
+  </div>
+
+  <div class="space-y-4">
+    {% for report in reports %}
+      <div class="academic-card p-5">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="space-y-1.5 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-none bg-[#193653]/8 text-[#193653] text-xs font-semibold uppercase">{{ report.get_target_type_display }}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#B8863B]/15 text-[#916d2f] text-xs font-semibold">{{ report.get_reason_display }}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold
+                {% if report.status == 'pending' %}bg-[#B65353]/12 text-[#B65353]
+                {% elif report.status == 'action_taken' %}bg-[#39785B]/12 text-[#39785B]
+                {% else %}bg-gray-100 text-[#738092]{% endif %}">
+                {{ report.get_status_display }}
+              </span>
+            </div>
+            <p class="text-sm text-[#25364A] pt-1">{{ report.description|default:"No additional details provided." }}</p>
+            <p class="text-xs text-[#738092]">
+              Reported by <strong>{{ report.reported_by.get_full_name }}</strong> &middot; {{ report.created_at|date:"M d, Y H:i" }} &middot; Target ID: <code class="font-mono">{{ report.target_id }}</code>
+            </p>
+            {% if report.action_note %}
+              <p class="text-xs text-[#397B70] bg-[#397B70]/8 px-3 py-1.5 rounded-none mt-2">
+                <strong>Moderator Note:</strong> {{ report.action_note }} ({{ report.reviewed_by.get_full_name }})
+              </p>
+            {% endif %}
+          </div>
+
+          {% if report.status == 'pending' %}
+            <form action="{% url 'core:admin_resolve_report' report.id %}" method="post" class="flex flex-col gap-2 w-full sm:w-72">
+              {% csrf_token %}
+              <input type="text" name="action_note" placeholder="Moderator resolution note..." class="px-3 py-1.5 rounded-none border border-[#C6BFA9] text-xs focus:outline-none focus:ring-1 focus:ring-[#193653]">
+              <div class="flex gap-2">
+                <button type="submit" name="action" value="take_action" class="flex-1 px-3 py-1.5 rounded-none bg-[#B65353] text-white text-xs font-medium hover:bg-[#9c4242] transition">
+                  Moderate Content
+                </button>
+                <button type="submit" name="action" value="dismiss" class="flex-1 btn-secondary px-3 py-1.5 text-xs">
+                  Dismiss
+                </button>
+              </div>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <div class="academic-card p-10 text-center">
+        <i data-lucide="check-circle-2" class="w-10 h-10 text-[#39785B]/60 mx-auto mb-3"></i>
+        <h3 class="font-serif text-xl text-[#193653]">No Reports in Queue</h3>
+        <p class="text-sm text-[#738092] mt-1">There are no moderation reports matching the selected filter.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

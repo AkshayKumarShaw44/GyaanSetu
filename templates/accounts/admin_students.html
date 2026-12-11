@@ -1,0 +1,83 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Student Directory — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl text-[#193653]">Student Management</h1>
+      <p class="text-sm text-[#738092] mt-1">Manage {{ total_count }} enrolled student account{{ total_count|pluralize }}, enrollment IDs, and credentials.</p>
+    </div>
+    <a href="{% url 'accounts:admin_register_student' %}" class="btn-primary px-4 py-2.5 text-sm">
+      <i data-lucide="user-plus" class="w-4 h-4"></i> Register New Student
+    </a>
+  </div>
+
+  <!-- Search & Department Filter -->
+  <form method="get" class="academic-card p-4 flex flex-wrap gap-3 items-center">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search by name, enrollment no., username, or email..."
+      class="flex-1 min-w-[220px] px-3.5 py-2 rounded-none border border-[#C6BFA9] text-sm focus:outline-none focus:ring-2 focus:ring-[#193653]">
+    <select name="dept" class="px-3.5 py-2 rounded-none border border-[#C6BFA9] text-sm bg-white">
+      <option value="">All Departments</option>
+      {% for dept in platform_settings.get_departments %}
+        <option value="{{ dept }}" {% if dept_filter == dept %}selected{% endif %}>{{ dept }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-secondary px-4 py-2 text-sm">Filter</button>
+    {% if query or dept_filter %}
+      <a href="{% url 'accounts:admin_students_list' %}" class="text-xs text-[#738092] hover:text-[#193653]">Reset</a>
+    {% endif %}
+  </form>
+
+  <!-- Students Table -->
+  <div class="academic-card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead class="bg-[#F7F5EF] border-b border-[#C6BFA9] text-xs uppercase tracking-wider text-[#738092]">
+          <tr>
+            <th class="px-5 py-3.5 font-semibold">Student</th>
+            <th class="px-5 py-3.5 font-semibold">Enrollment No.</th>
+            <th class="px-5 py-3.5 font-semibold">Department &amp; Sem</th>
+            <th class="px-5 py-3.5 font-semibold">Reputation</th>
+            <th class="px-5 py-3.5 font-semibold">Status</th>
+            <th class="px-5 py-3.5 font-semibold text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E9E7E0]">
+          {% for sp in students %}
+            <tr class="hover:bg-[#F7F5EF]/50 transition">
+              <td class="px-5 py-3.5">
+                <a href="{% url 'accounts:student_public_profile' sp.user.username %}" class="font-semibold text-[#193653] hover:underline block">{{ sp.user.get_full_name }}</a>
+                <span class="text-xs text-[#738092]">{{ sp.user.email }}</span>
+              </td>
+              <td class="px-5 py-3.5 font-mono text-xs text-[#25364A]">{{ sp.enrollment_number }}</td>
+              <td class="px-5 py-3.5 text-xs text-[#25364A]">
+                {{ sp.department }} <span class="text-[#738092]">(Sem {{ sp.semester }})</span>
+              </td>
+              <td class="px-5 py-3.5 text-xs font-semibold text-[#C39A58]">{{ sp.reputation_points }} pts</td>
+              <td class="px-5 py-3.5">
+                {% if sp.user.is_active %}
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#39785B]/12 text-[#39785B] text-xs font-semibold">Active</span>
+                {% else %}
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#B65353]/12 text-[#B65353] text-xs font-semibold">Suspended</span>
+                {% endif %}
+              </td>
+              <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-2">
+                <a href="{% url 'accounts:admin_edit_student' sp.user.id %}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-none border border-[#C6BFA9] text-xs font-medium text-[#193653] hover:bg-[#F7F5EF]">Edit</a>
+                <form action="{% url 'accounts:admin_toggle_student_status' sp.user.id %}" method="post" class="inline">
+                  {% csrf_token %}
+                  <button type="submit" class="px-2.5 py-1 rounded-none border border-[#C6BFA9] text-xs font-medium {% if sp.user.is_active %}text-[#B65353]{% else %}text-[#39785B]{% endif %} hover:bg-[#F7F5EF]">
+                    {% if sp.user.is_active %}Deactivate{% else %}Activate{% endif %}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="px-5 py-10 text-center text-sm text-[#738092]">No students match the current filter.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

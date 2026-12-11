@@ -1,0 +1,75 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}PDF Reader: {{ resource.title }} — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <div class="academic-card p-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <a href="{% url 'resources:resource_detail' resource.id %}" class="btn-secondary px-3 py-1.5 text-xs">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back
+      </a>
+      <div class="min-w-0">
+        <h1 class="font-serif text-xl text-[#193653] truncate">{{ resource.title }}</h1>
+        <p class="text-xs text-[#738092]">{{ resource.subject.subject_code }} &middot; {{ resource.unit }}</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <button type="button" id="pdf-prev" class="btn-secondary px-3 py-1.5">Prev Page</button>
+      <span class="px-3 py-1.5 rounded-none bg-[#F7F5EF] border border-[#C6BFA9] font-mono">
+        <span id="pdf-page-num">1</span> / <span id="pdf-page-count">-</span>
+      </span>
+      <button type="button" id="pdf-next" class="btn-secondary px-3 py-1.5">Next Page</button>
+      <button type="button" id="pdf-zoom-out" class="btn-secondary px-2.5 py-1.5" title="Zoom Out">-</button>
+      <button type="button" id="pdf-zoom-in" class="btn-secondary px-2.5 py-1.5" title="Zoom In">+</button>
+      <a href="{% url 'resources:download_resource' resource.id %}" class="btn-primary px-4 py-1.5">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i> Download
+      </a>
+    </div>
+  </div>
+
+  <div class="academic-card p-6 bg-[#E9E7E0]/45 flex justify-center overflow-auto min-h-[75vh]">
+    <canvas id="pdf-reader-canvas" class="shadow-xl bg-white"></canvas>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdfUrl = "{{ resource.file.url }}";
+  let pdfDoc = null, pageNum = 1, scale = 1.4;
+  const canvas = document.getElementById('pdf-reader-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function renderPage(num) {
+    pdfDoc.getPage(num).then(page => {
+      const viewport = page.getViewport({ scale });
+      canvas.height = viewport.height;
+      canvas.width = viewport.width;
+      page.render({ canvasContext: ctx, viewport });
+      document.getElementById('pdf-page-num').textContent = num;
+    });
+  }
+
+  pdfjsLib.getDocument(pdfUrl).promise.then(doc => {
+    pdfDoc = doc;
+    document.getElementById('pdf-page-count').textContent = doc.numPages;
+    renderPage(pageNum);
+  });
+
+  document.getElementById('pdf-prev')?.addEventListener('click', () => {
+    if (pageNum > 1) { pageNum--; renderPage(pageNum); }
+  });
+  document.getElementById('pdf-next')?.addEventListener('click', () => {
+    if (pdfDoc && pageNum < pdfDoc.numPages) { pageNum++; renderPage(pageNum); }
+  });
+  document.getElementById('pdf-zoom-in')?.addEventListener('click', () => {
+    scale = Math.min(2.5, scale + 0.2);
+    renderPage(pageNum);
+  });
+  document.getElementById('pdf-zoom-out')?.addEventListener('click', () => {
+    scale = Math.max(0.7, scale - 0.2);
+    renderPage(pageNum);
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,174 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}GyaanSetu — Connecting Knowledge, Empowering Students{% endblock %}</title>
+  <meta name="description" content="GyaanSetu: University Peer-to-Peer Academic Doubt Resolution and Faculty-Verified Study Material Exchange Platform.">
+
+  <!-- Favicon & Fonts: DM Serif Display, Inter, JetBrains Mono -->
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/gyaansetu-mark.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN with GyaanSetu Design System -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              DEFAULT: '#193653',
+              secondary: '#294C68',
+            },
+            teal: {
+              muted: '#397B70',
+            },
+            amber: {
+              warm: '#C39A58',
+            },
+            ivory: '#F7F5EF',
+            academic: {
+              border: '#E9E7E0',
+              text: '#25364A',
+              muted: '#738092',
+              success: '#39785B',
+              warning: '#B8863B',
+              error: '#B65353',
+            }
+          },
+          fontFamily: {
+            serif: ['"DM Serif Display"', 'Georgia', 'serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="{% static 'css/gyaansetu.css' %}">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-[#F7F5EF] text-[#25364A] font-sans antialiased selection:bg-[#193653] selection:text-white">
+
+  <!-- Global Toast Messages -->
+  {% if messages %}
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2.5 max-w-md w-full px-4 sm:px-0 pointer-events-none">
+    {% for message in messages %}
+      <div class="toast-alert toast-animate pointer-events-auto flex items-start gap-3 px-4 py-3.5 rounded-none bg-white border shadow-lg
+        {% if message.tags == 'success' %}border-[#39785B]/30 text-[#25364A]
+        {% elif message.tags == 'error' %}border-[#B65353]/30 text-[#25364A]
+        {% elif message.tags == 'warning' %}border-[#B8863B]/30 text-[#25364A]
+        {% else %}border-[#193653]/20 text-[#25364A]{% endif %}">
+        <div class="mt-0.5 shrink-0">
+          {% if message.tags == 'success' %}
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-[#39785B]"></i>
+          {% elif message.tags == 'error' %}
+            <i data-lucide="alert-circle" class="w-4 h-4 text-[#B65353]"></i>
+          {% elif message.tags == 'warning' %}
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-[#B8863B]"></i>
+          {% else %}
+            <i data-lucide="info" class="w-4 h-4 text-[#193653]"></i>
+          {% endif %}
+        </div>
+        <p class="text-sm font-medium leading-snug flex-1">{{ message }}</p>
+        <button onclick="this.parentElement.remove()" class="text-[#738092] hover:text-[#25364A] shrink-0" aria-label="Dismiss notification">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% block layout %}{% endblock %}
+
+  <!-- Shared Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#193653]/40 backdrop-blur-[2px] p-4">
+    <div class="academic-card max-w-md w-full p-6 shadow-xl">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-full bg-[#B65353]/10 flex items-center justify-center text-[#B65353]">
+          <i data-lucide="shield-alert" class="w-5 h-5"></i>
+        </div>
+        <h3 class="font-serif text-xl text-[#193653]">Confirm Action</h3>
+      </div>
+      <p id="confirm-modal-message" class="text-sm text-[#738092] mb-6 leading-relaxed">Are you sure you want to proceed?</p>
+      <div class="flex justify-end gap-3">
+        <button type="button" onclick="closeConfirmModal()" class="btn-secondary px-4 py-2 text-sm">Cancel</button>
+        <button type="button" id="confirm-modal-ok" class="px-4 py-2 text-sm font-medium rounded-none bg-[#B65353] text-white hover:bg-[#9e4242] transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Scripts -->
+  <script src="{% static 'js/gyaansetu.js' %}"></script>
+  <script>
+    // Enhanced confirmation modal
+    let pendingConfirmForm = null;
+    function openConfirmModal(message, formEl) {
+      pendingConfirmForm = formEl;
+      document.getElementById('confirm-modal-message').textContent = message;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmForm = null;
+    }
+    document.getElementById('confirm-modal-ok')?.addEventListener('click', () => {
+      if (pendingConfirmForm) pendingConfirmForm.submit();
+    });
+
+    // Live Search Suggestions
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.getElementById('global-search-input');
+      const dropdown = document.getElementById('search-suggestions-dropdown');
+      if (searchInput && dropdown) {
+        let debounceTimer;
+        searchInput.addEventListener('input', () => {
+          clearTimeout(debounceTimer);
+          const q = searchInput.value.trim();
+          if (q.length < 2) {
+            dropdown.classList.add('hidden');
+            return;
+          }
+          debounceTimer = setTimeout(async () => {
+            try {
+              const res = await fetch(`/search/suggestions/?q=${encodeURIComponent(q)}`);
+              const data = await res.json();
+              if (data.suggestions && data.suggestions.length > 0) {
+                dropdown.innerHTML = data.suggestions.map(item => `
+                  <a href="${item.url}" class="flex items-center justify-between px-4 py-2.5 hover:bg-[#F7F5EF] transition border-b border-[#C6BFA9]/60 last:border-0">
+                    <span class="text-sm text-[#25364A] font-medium truncate pr-3">${item.label}</span>
+                    <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#193653]/8 text-[#193653] shrink-0">${item.type}</span>
+                  </a>
+                `).join('');
+                dropdown.classList.remove('hidden');
+              } else {
+                dropdown.classList.add('hidden');
+              }
+            } catch (e) {}
+          }, 220);
+        });
+        document.addEventListener('click', (e) => {
+          if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.classList.add('hidden');
+          }
+        });
+      }
+    });
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

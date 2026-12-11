@@ -1,0 +1,325 @@
+{% extends 'dashboard_base.html' %}
+{% load gyaansetu_tags %}
+{% block title %}{{ question.title }} — GyaanSetu{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="flex items-center gap-2 text-xs text-[#738092] mb-4">
+  <a href="{% url 'academics:question_list' %}" class="hover:text-[#193653]">Questions</a>
+  <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+  <a href="{% url 'academics:subject_detail' question.subject.id %}" class="hover:text-[#193653]">{{ question.subject.subject_code }}</a>
+  <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+  <span class="text-[#193653] font-medium truncate max-w-xs">{{ question.title }}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="grid lg:grid-cols-12 gap-6">
+  <!-- Main Question & Answers Column -->
+  <div class="lg:col-span-8 space-y-6">
+    <!-- Question Detail Card -->
+    <article class="academic-card p-6 sm:p-7">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="{% url 'academics:subject_detail' question.subject.id %}" class="px-2.5 py-1 rounded-none bg-[#193653]/8 text-[#193653] text-xs font-semibold">
+            {{ question.subject.subject_code }} &middot; {{ question.subject.name }}
+          </a>
+          {% if question.status == 'resolved' %}
+            <span class="px-2.5 py-1 rounded-full bg-[#39785B]/12 text-[#39785B] text-xs font-semibold inline-flex items-center gap-1">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Solved
+            </span>
+          {% elif question.status == 'closed' %}
+            <span class="px-2.5 py-1 rounded-full bg-[#B65353]/12 text-[#B65353] text-xs font-semibold inline-flex items-center gap-1">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i> Discussion Locked
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="flex items-center gap-2 text-xs text-[#738092]">
+          <span>{{ question.views }} view{{ question.views|pluralize }}</span>
+          <span>&middot;</span>
+          <span>Asked {{ question.created_at|timesince }} ago</span>
+        </div>
+      </div>
+
+      <h1 class="font-serif text-2xl sm:text-3xl text-[#193653] leading-snug mb-5">{{ question.title }}</h1>
+
+      <div class="flex gap-4 sm:gap-5">
+        <!-- Vote & Bookmark Controls -->
+        <div class="flex flex-col items-center gap-2 shrink-0">
+          <button id="vote-btn-question-{{ question.id }}" onclick="handleVote('question', '{{ question.id }}')" type="button"
+            class="w-11 h-11 rounded-none border flex flex-col items-center justify-center transition
+            {% if has_upvoted_question %}text-teal-600 bg-teal-50 border-teal-300{% else %}border-[#C6BFA9] text-[#25364A] hover:bg-[#F7F5EF]{% endif %}" title="Upvote question">
+            <i data-lucide="chevron-up" class="w-4 h-4"></i>
+            <span id="vote-count-question-{{ question.id }}" class="text-xs font-bold leading-none">{{ question.upvotes_count }}</span>
+          </button>
+
+          <button id="bookmark-btn-question-{{ question.id }}" onclick="handleBookmark('question', '{{ question.id }}')" type="button"
+            class="w-11 h-9 rounded-none border border-[#C6BFA9] flex items-center justify-center transition
+            {% if is_bookmarked %}text-amber-600 bg-amber-50{% else %}text-[#738092] hover:text-[#193653] hover:bg-[#F7F5EF]{% endif %}" title="Bookmark question">
+            <i data-lucide="bookmark" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Question Body -->
+        <div class="flex-1 min-w-0 space-y-4">
+          <div class="prose prose-sm max-w-none text-[#25364A] leading-relaxed">
+            {{ question.description|render_markdown }}
+          </div>
+
+          {% if question.code_snippet %}
+            <div class="rounded-none overflow-hidden border border-[#C6BFA9] bg-[#fbfaf8]">
+              <div class="px-4 py-1.5 border-b border-[#C6BFA9] bg-[#F7F5EF] text-[11px] font-mono text-[#738092] flex items-center justify-between">
+                <span>Code / Formula Snippet</span>
+              </div>
+              <pre class="p-4 overflow-x-auto text-xs font-mono text-[#193653]"><code>{{ question.code_snippet }}</code></pre>
+            </div>
+          {% endif %}
+
+          {% if question.attachment %}
+            <div class="rounded-none border border-[#C6BFA9] overflow-hidden bg-[#F7F5EF]/50 p-2">
+              <img src="{{ question.attachment.url }}" alt="Question attachment" class="max-h-96 rounded-none object-contain mx-auto">
+            </div>
+          {% endif %}
+
+          <!-- Tags & Actions Footer -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#C6BFA9]">
+            <div class="flex flex-wrap gap-1.5">
+              {% for tag in question.get_tags_list %}
+                <a href="{% url 'academics:question_list' %}?tag={{ tag|urlencode }}" class="px-2.5 py-0.5 rounded-none bg-[#F7F5EF] border border-[#C6BFA9] text-xs font-mono text-[#294C68]">#{{ tag }}</a>
+              {% endfor %}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              {% if user_is_author or user.is_admin_user %}
+                <a href="{% url 'academics:edit_question' question.id %}" class="px-2.5 py-1 rounded-none border border-[#C6BFA9] text-[#193653] hover:bg-[#F7F5EF]">Edit</a>
+                <a href="{% url 'academics:delete_question' question.id %}" class="px-2.5 py-1 rounded-none border border-[#C6BFA9] text-[#B65353] hover:bg-[#B65353]/8">Delete</a>
+              {% endif %}
+              {% if user.is_teacher or user.is_admin_user %}
+                <form action="{% url 'academics:resolve_question' question.id %}" method="post" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="status" value="{% if question.status == 'resolved' %}open{% else %}resolved{% endif %}">
+                  <button type="submit" class="px-2.5 py-1 rounded-none border border-[#C6BFA9] text-[#397B70] hover:bg-[#397B70]/10 font-medium">
+                    {% if question.status == 'resolved' %}Reopen{% else %}Mark Resolved{% endif %}
+                  </button>
+                </form>
+              {% endif %}
+              {% if user.is_authenticated %}
+                <button type="button" onclick="openReportModal('question', '{{ question.id }}')" class="px-2.5 py-1 rounded-none text-[#738092] hover:text-[#B65353]">Report</button>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Author Chip -->
+          <div class="flex items-center justify-end">
+            <div class="inline-flex items-center gap-2.5 px-3 py-2 rounded-none bg-[#F7F5EF] border border-[#C6BFA9] text-xs">
+              <div class="w-7 h-7 rounded-none bg-[#193653] text-white flex items-center justify-center font-semibold">
+                {{ question.author.get_short_name|slice:":1"|upper }}
+              </div>
+              <div>
+                <span class="text-[#738092] block text-[10px] uppercase tracking-wider">Asked by</span>
+                <span class="font-semibold text-[#193653]">{{ question.author.get_full_name }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Answers Section -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif text-2xl text-[#193653]">{{ answers|length }} Academic Answer{{ answers|length|pluralize }}</h2>
+      </div>
+
+      {% for ans in answers %}
+        <article id="answer-{{ ans.id }}" class="academic-card p-6 {% if ans.is_faculty_verified %}border-[#397B70]/40 bg-white{% elif ans.is_teacher_answer %}border-[#294C68]/30{% endif %}">
+          <!-- Distinction Banner -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-[#C6BFA9]">
+            <div class="flex flex-wrap items-center gap-2">
+              {% if ans.is_accepted %}
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#39785B]/12 text-[#39785B] text-xs font-semibold">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Accepted Solution
+                </span>
+              {% endif %}
+              {% if ans.is_faculty_verified %}
+                <span class="badge-faculty-verified">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Verified by Faculty
+                </span>
+              {% endif %}
+              {% if ans.is_teacher_answer %}
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#193653]/10 text-[#193653] text-xs font-semibold">
+                  <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> Faculty Explanation
+                </span>
+              {% else %}
+                <span class="px-2.5 py-1 rounded-full bg-[#F7F5EF] border border-[#C6BFA9] text-[#738092] text-xs font-medium">Peer Contribution</span>
+              {% endif %}
+            </div>
+            <span class="text-xs text-[#738092]">{{ ans.created_at|date:"M d, Y" }}</span>
+          </div>
+
+          <div class="flex gap-4">
+            <!-- Answer Upvote -->
+            <div class="flex flex-col items-center gap-2 shrink-0">
+              <button id="vote-btn-answer-{{ ans.id }}" onclick="handleVote('answer', '{{ ans.id }}')" type="button"
+                class="w-10 h-11 rounded-none border border-[#C6BFA9] flex flex-col items-center justify-center text-[#25364A] hover:bg-[#F7F5EF] transition">
+                <i data-lucide="chevron-up" class="w-4 h-4"></i>
+                <span id="vote-count-answer-{{ ans.id }}" class="text-xs font-bold leading-none">{{ ans.upvotes_count }}</span>
+              </button>
+            </div>
+
+            <!-- Answer Body -->
+            <div class="flex-1 min-w-0 space-y-4">
+              <div class="prose prose-sm max-w-none text-[#25364A] leading-relaxed">
+                {{ ans.body|render_markdown }}
+              </div>
+
+              {% if ans.code_snippet %}
+                <pre class="p-4 rounded-none border border-[#C6BFA9] bg-[#fbfaf8] overflow-x-auto text-xs font-mono text-[#193653]"><code>{{ ans.code_snippet }}</code></pre>
+              {% endif %}
+
+              {% if ans.attachment %}
+                <a href="{{ ans.attachment.url }}" target="_blank" class="inline-flex items-center gap-2 px-3 py-2 rounded-none bg-[#F7F5EF] border border-[#C6BFA9] text-xs font-medium text-[#193653] hover:bg-[#E9E7E0]/40">
+                  <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> View Attached Supporting Document
+                </a>
+              {% endif %}
+
+              {% if ans.is_faculty_verified and ans.verification_note %}
+                <div class="p-3 rounded-none bg-[#397B70]/8 border border-[#397B70]/20 text-xs text-[#25364A]">
+                  <strong class="text-[#397B70]">Faculty Verification Note:</strong> {{ ans.verification_note }}
+                  {% if ans.verified_by %} &mdash; <em>{{ ans.verified_by.get_full_name }}</em>{% endif %}
+                </div>
+              {% endif %}
+
+              <!-- Answer Actions -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#C6BFA9]">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  {% if user_is_author and not ans.is_accepted %}
+                    <form action="{% url 'academics:accept_answer' ans.id %}" method="post" class="inline">
+                      {% csrf_token %}
+                      <button type="submit" class="px-3 py-1 rounded-none bg-[#39785B] text-white font-medium hover:bg-[#2f634b] transition">Accept Solution</button>
+                    </form>
+                  {% endif %}
+
+                  {% if user.is_teacher or user.is_admin_user %}
+                    {% if not ans.is_faculty_verified %}
+                      <form action="{% url 'academics:verify_answer' ans.id %}" method="post" class="inline-flex items-center gap-1.5">
+                        {% csrf_token %}
+                        <input type="text" name="verification_note" placeholder="Optional verification note" class="px-2.5 py-1 rounded-none border border-[#C6BFA9] text-xs w-44">
+                        <button type="submit" class="px-3 py-1 rounded-none bg-[#397B70] text-white font-medium hover:bg-[#2d635a] transition">Verify Answer</button>
+                      </form>
+                    {% else %}
+                      <form action="{% url 'academics:revoke_answer_verification' ans.id %}" method="post" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="px-2.5 py-1 rounded-none border border-[#C6BFA9] text-[#B8863B] hover:bg-[#F7F5EF]">Revoke Verification</button>
+                      </form>
+                    {% endif %}
+                  {% endif %}
+
+                  {% if user == ans.author or user.is_admin_user %}
+                    <a href="{% url 'academics:edit_answer' ans.id %}" class="px-2.5 py-1 rounded-none border border-[#C6BFA9] text-[#193653] hover:bg-[#F7F5EF]">Edit</a>
+                    <a href="{% url 'academics:delete_answer' ans.id %}" class="px-2.5 py-1 rounded-none border border-[#C6BFA9] text-[#B65353] hover:bg-[#B65353]/8">Delete</a>
+                  {% endif %}
+                  {% if user.is_authenticated %}
+                    <button type="button" onclick="openReportModal('answer', '{{ ans.id }}')" class="text-[#738092] hover:text-[#B65353] px-2">Report</button>
+                  {% endif %}
+                </div>
+
+                <div class="text-xs text-[#738092]">
+                  Answered by <strong class="text-[#193653]">{{ ans.author.get_full_name }}</strong>
+                </div>
+              </div>
+
+              <!-- Clarification Comments -->
+              <div class="pt-3 space-y-2">
+                {% for comment in ans.comments.all %}
+                  <div class="px-3.5 py-2 rounded-none bg-[#F7F5EF]/80 border border-[#C6BFA9]/80 text-xs flex items-start justify-between gap-3">
+                    <p class="text-[#25364A]">{{ comment.body }} &mdash; <strong class="text-[#193653]">{{ comment.author.get_full_name }}</strong></p>
+                    <span class="text-[11px] text-[#738092] shrink-0">{{ comment.created_at|date:"M d" }}</span>
+                  </div>
+                {% endfor %}
+
+                {% if user.is_authenticated and question.status != 'closed' %}
+                  <form action="{% url 'academics:submit_comment' ans.id %}" method="post" class="flex gap-2 pt-1">
+                    {% csrf_token %}
+                    {{ comment_form.body }}
+                    <button type="submit" class="btn-secondary px-3 py-1 text-xs shrink-0">Comment</button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </article>
+      {% empty %}
+        <div class="academic-card p-8 text-center">
+          <p class="text-sm text-[#738092]">No answers submitted yet. Share a helpful explanation below!</p>
+        </div>
+      {% endfor %}
+    </section>
+
+    <!-- Answer Submission Form -->
+    {% if user.is_authenticated %}
+      {% if question.status == 'closed' %}
+        <div class="academic-card p-6 text-center bg-[#B65353]/5 border-[#B65353]/20">
+          <p class="text-sm font-medium text-[#B65353]">This academic discussion is locked and no longer accepting new answers.</p>
+        </div>
+      {% else %}
+        <section class="academic-card p-6">
+          <h3 class="font-serif text-xl text-[#193653] mb-1">
+            {% if user.is_teacher %}Submit Official Faculty Answer{% else %}Contribute Your Academic Answer{% endif %}
+          </h3>
+          <p class="text-xs text-[#738092] mb-4">Markdown formatting and code blocks are supported.</p>
+          <form action="{% url 'academics:submit_answer' question.id %}" method="post" enctype="multipart/form-data" class="space-y-4">
+            {% csrf_token %}
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">Detailed Explanation</label>
+              {{ answer_form.body }}
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">Code / Formula Snippet (Optional)</label>
+              {{ answer_form.code_snippet }}
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">Supporting Attachment (Optional)</label>
+              {{ answer_form.attachment }}
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="btn-primary px-6 py-2.5 text-sm">Post Academic Answer</button>
+            </div>
+          </form>
+        </section>
+      {% endif %}
+    {% else %}
+      <div class="academic-card p-6 text-center">
+        <p class="text-sm text-[#738092] mb-3">Sign in with your university account to answer this doubt.</p>
+        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn-primary px-5 py-2 text-sm">University Login</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Right Sidebar: Related Questions & Subject Info -->
+  <aside class="lg:col-span-4 space-y-5">
+    <div class="academic-card p-5">
+      <span class="text-[11px] font-semibold uppercase tracking-wider text-[#397B70]">Subject Context</span>
+      <h3 class="font-serif text-xl text-[#193653] mt-1">{{ question.subject.name }}</h3>
+      <p class="text-xs text-[#738092] mt-1">{{ question.subject.subject_code }} &middot; {{ question.subject.department }} &middot; Sem {{ question.subject.semester }}</p>
+      <a href="{% url 'academics:subject_detail' question.subject.id %}" class="btn-secondary w-full py-2 text-xs mt-4">Explore Subject Portal</a>
+    </div>
+
+    <div class="academic-card p-5">
+      <h3 class="font-serif text-lg text-[#193653] mb-3">Related Doubts</h3>
+      <div class="space-y-2.5">
+        {% for rq in related_questions %}
+          <a href="{% url 'academics:question_detail' rq.id %}" class="block p-3 rounded-none border border-[#C6BFA9] hover:bg-[#F7F5EF]/60 transition">
+            <p class="text-xs font-semibold text-[#193653] line-clamp-2">{{ rq.title }}</p>
+            <p class="text-[11px] text-[#738092] mt-1">{{ rq.get_answers_count }} answers &middot; {{ rq.views }} views</p>
+          </a>
+        {% empty %}
+          <p class="text-xs text-[#738092]">No other doubts in this subject yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </aside>
+</div>
+
+{% include 'components/report_modal.html' %}
+{% endblock %}

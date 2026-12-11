@@ -1,0 +1,103 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Study Material Library — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl text-[#193653]">Verified Study Material Library</h1>
+      <p class="text-sm text-[#738092] mt-1">Browse {{ total_count }} faculty-approved lecture note{{ total_count|pluralize }}, past papers, and syllabus guides.</p>
+    </div>
+    {% if user.is_authenticated %}
+      <a href="{% url 'resources:upload_resource' %}" class="btn-primary px-4 py-2.5 text-sm">
+        <i data-lucide="upload" class="w-4 h-4"></i> Upload Study Material
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- Search & Filters -->
+  <form method="get" class="academic-card p-4 grid sm:grid-cols-2 lg:grid-cols-6 gap-3 items-center">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search notes, units, topics..." class="lg:col-span-2 px-3.5 py-2 rounded-none border border-[#C6BFA9] text-sm">
+
+    <select name="subject" class="px-3 py-2 rounded-none border border-[#C6BFA9] text-sm bg-white">
+      <option value="">All Subjects</option>
+      {% for sub in subjects %}
+        <option value="{{ sub.id }}" {% if current_subject == sub.id|stringformat:"s" %}selected{% endif %}>{{ sub.subject_code }} — {{ sub.name }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="sem" class="px-3 py-2 rounded-none border border-[#C6BFA9] text-sm bg-white">
+      <option value="">All Semesters</option>
+      {% for s in "12345678" %}
+        <option value="{{ s }}" {% if current_sem == s %}selected{% endif %}>Semester {{ s }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="type" class="px-3 py-2 rounded-none border border-[#C6BFA9] text-sm bg-white">
+      <option value="">All Formats</option>
+      <option value="lecture_note" {% if current_type == 'lecture_note' %}selected{% endif %}>Lecture Notes</option>
+      <option value="syllabus" {% if current_type == 'syllabus' %}selected{% endif %}>Syllabus</option>
+      <option value="assignment" {% if current_type == 'assignment' %}selected{% endif %}>Assignment</option>
+      <option value="question_paper" {% if current_type == 'question_paper' %}selected{% endif %}>Previous Year Papers</option>
+      <option value="lab_manual" {% if current_type == 'lab_manual' %}selected{% endif %}>Lab Manual</option>
+      <option value="reference_book" {% if current_type == 'reference_book' %}selected{% endif %}>Reference Guide</option>
+    </select>
+
+    <div class="flex items-center justify-between gap-2">
+      <label class="flex items-center gap-1.5 text-xs text-[#25364A] cursor-pointer">
+        <input type="checkbox" name="verified" value="1" {% if verified_only %}checked{% endif %} class="rounded text-[#397B70]">
+        <span>Official only</span>
+      </label>
+      <button type="submit" class="btn-primary px-4 py-2 text-xs">Filter</button>
+    </div>
+  </form>
+
+  <!-- Resources Grid -->
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% for res in resources %}
+      <div class="academic-card p-5 flex flex-col justify-between space-y-4">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="px-2.5 py-0.5 rounded bg-[#193653]/8 text-[#193653] font-mono text-xs font-semibold">{{ res.subject.subject_code }}</span>
+            {% if res.is_official %}
+              <span class="badge-faculty-verified"><i data-lucide="shield-check" class="w-3 h-3"></i> Official Faculty</span>
+            {% else %}
+              <span class="badge-faculty-verified"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Faculty Approved</span>
+            {% endif %}
+          </div>
+
+          <h3 class="font-serif text-xl text-[#193653] leading-snug mb-1.5">
+            <a href="{% url 'resources:resource_detail' res.id %}" class="hover:text-[#397B70] transition">{{ res.title }}</a>
+          </h3>
+          <p class="text-xs text-[#738092] line-clamp-2 mb-3">{{ res.description|default:"Academic reference document." }}</p>
+
+          <div class="flex flex-wrap gap-2 text-[11px] text-[#738092]">
+            <span class="px-2 py-0.5 rounded bg-[#F7F5EF] border border-[#C6BFA9]">Sem {{ res.semester }}</span>
+            <span class="px-2 py-0.5 rounded bg-[#F7F5EF] border border-[#C6BFA9]">{{ res.unit }}</span>
+            <span class="px-2 py-0.5 rounded bg-[#F7F5EF] border border-[#C6BFA9]">{{ res.formatted_size }}</span>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-[#C6BFA9] flex items-center justify-between text-xs">
+          <span class="text-[#738092]">{{ res.download_count }} downloads</span>
+          <div class="flex items-center gap-2">
+            {% if res.is_pdf %}
+              <a href="{% url 'resources:pdf_preview' res.id %}" class="px-2.5 py-1 rounded-none border border-[#C6BFA9] text-[#193653] hover:bg-[#F7F5EF] font-medium">Preview</a>
+            {% endif %}
+            <a href="{% url 'resources:resource_detail' res.id %}" class="text-[#397B70] font-semibold hover:underline">Open &rarr;</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-span-full academic-card p-12 text-center">
+        <i data-lucide="folder-open" class="w-10 h-10 text-[#738092]/50 mx-auto mb-3"></i>
+        <h3 class="font-serif text-2xl text-[#193653]">No Study Materials Found</h3>
+        <p class="text-sm text-[#738092] mt-1 mb-5">Adjust your filters or upload verified notes for this course.</p>
+        {% if user.is_authenticated %}
+          <a href="{% url 'resources:upload_resource' %}" class="btn-primary px-5 py-2.5 text-sm">Upload Study Material</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

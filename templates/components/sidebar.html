@@ -1,0 +1,157 @@
+<aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-[#193653] text-white transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out flex flex-col border-r border-[#294C68]">
+  <!-- Brand Header -->
+  <div class="h-16 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
+    <a href="{% url 'core:landing' %}" class="group block">
+      {% include 'components/logo.html' with variant='dark' size='sm' subtitle=platform_settings.academic_session|default:'2025-2026' %}
+    </a>
+  </div>
+
+  <!-- Navigation Links -->
+  <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1 text-sm">
+    {% if user.is_authenticated %}
+      {% if user.is_admin_user %}
+        <div class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-white/45">Administration</div>
+        <a href="{% url 'accounts:admin_dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_dashboard' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span>Overview</span>
+        </a>
+        <a href="{% url 'accounts:admin_students_list' %}" class="sidebar-link {% if 'student' in request.resolver_match.url_name %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0"></i><span>Students</span>
+        </a>
+        <a href="{% url 'accounts:admin_teachers_list' %}" class="sidebar-link {% if 'teacher' in request.resolver_match.url_name %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i><span>Teachers</span>
+        </a>
+        <a href="{% url 'academics:admin_subjects' %}" class="sidebar-link {% if 'subject' in request.resolver_match.url_name %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i><span>Subjects</span>
+        </a>
+        <a href="{% url 'academics:admin_questions' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_questions' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="message-square-warning" class="w-4 h-4 shrink-0"></i><span>Questions</span>
+        </a>
+        <a href="{% url 'resources:admin_resources_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_resources_list' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="folder-archive" class="w-4 h-4 shrink-0"></i><span>Study Materials</span>
+        </a>
+        <a href="{% url 'academics:admin_verifications' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_verifications' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="badge-check" class="w-4 h-4 shrink-0"></i><span>Verification Management</span>
+        </a>
+        <a href="{% url 'core:admin_reports' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_reports' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="flag" class="w-4 h-4 shrink-0"></i><span>Reports</span>
+        </a>
+        <a href="{% url 'academics:admin_analytics' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_analytics' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i><span>Analytics</span>
+        </a>
+        <a href="{% url 'core:admin_announcements' %}" class="sidebar-link {% if 'announcement' in request.resolver_match.url_name %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="megaphone" class="w-4 h-4 shrink-0"></i><span>Announcements</span>
+        </a>
+        <a href="{% url 'core:admin_settings' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_settings' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0"></i><span>Platform Settings</span>
+        </a>
+
+      {% elif user.is_teacher %}
+        <div class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-white/45">Faculty Portal</div>
+        <a href="{% url 'accounts:teacher_dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'teacher_dashboard' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span>Overview</span>
+        </a>
+        <a href="{% url 'academics:question_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'question_list' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="help-circle" class="w-4 h-4 shrink-0"></i><span>All Questions</span>
+        </a>
+        <a href="{% url 'academics:teacher_unanswered_queue' %}" class="sidebar-link {% if request.resolver_match.url_name == 'teacher_unanswered_queue' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="inbox" class="w-4 h-4 shrink-0"></i><span>Unanswered Questions</span>
+        </a>
+        <a href="{% url 'academics:teacher_my_answers' %}" class="sidebar-link {% if request.resolver_match.url_name == 'teacher_my_answers' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="pen-line" class="w-4 h-4 shrink-0"></i><span>My Answers</span>
+        </a>
+        <a href="{% url 'academics:teacher_verification_hub' %}" class="sidebar-link {% if request.resolver_match.url_name == 'teacher_verification_hub' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i><span>Faculty Verification</span>
+        </a>
+        <a href="{% url 'resources:resource_list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'resources' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="library" class="w-4 h-4 shrink-0"></i><span>Study Materials</span>
+        </a>
+        <a href="{% url 'academics:teacher_subjects' %}" class="sidebar-link {% if request.resolver_match.url_name == 'teacher_subjects' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="book-marked" class="w-4 h-4 shrink-0"></i><span>Subject Management</span>
+        </a>
+        <a href="{% url 'academics:teacher_discussions' %}" class="sidebar-link {% if request.resolver_match.url_name == 'teacher_discussions' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="messages-square" class="w-4 h-4 shrink-0"></i><span>Student Discussions</span>
+        </a>
+        <a href="{% url 'notifications:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'notifications' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center justify-between px-3 py-2.5 rounded-none transition">
+          <span class="flex items-center gap-3"><i data-lucide="bell" class="w-4 h-4 shrink-0"></i><span>Notifications</span></span>
+          {% if unread_notifications_count %}<span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#C39A58] text-[#193653]">{{ unread_notifications_count }}</span>{% endif %}
+        </a>
+        <a href="{% url 'accounts:profile' %}" class="sidebar-link {% if request.resolver_match.url_name == 'profile' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="user-circle" class="w-4 h-4 shrink-0"></i><span>My Profile</span>
+        </a>
+
+      {% else %}
+        <div class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-white/45">Student Workspace</div>
+        <a href="{% url 'accounts:student_dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'student_dashboard' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span>Overview</span>
+        </a>
+        <a href="{% url 'academics:question_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'question_list' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="compass" class="w-4 h-4 shrink-0"></i><span>Explore Questions</span>
+        </a>
+        <a href="{% url 'academics:ask_question' %}" class="sidebar-link {% if request.resolver_match.url_name == 'ask_question' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i><span>Ask Question</span>
+        </a>
+        <a href="{% url 'resources:resource_list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'resources' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i><span>Study Notes</span>
+        </a>
+        <a href="{% url 'academics:subject_list' %}" class="sidebar-link {% if 'subject' in request.resolver_match.url_name %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i><span>Subjects</span>
+        </a>
+        <a href="{% url 'academics:bookmarks_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'bookmarks_list' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="bookmark" class="w-4 h-4 shrink-0"></i><span>Bookmarks</span>
+        </a>
+        <a href="{% url 'accounts:my_contributions' %}" class="sidebar-link {% if request.resolver_match.url_name == 'my_contributions' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="layers" class="w-4 h-4 shrink-0"></i><span>My Contributions</span>
+        </a>
+        <a href="{% url 'academics:leaderboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'leaderboard' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="trophy" class="w-4 h-4 shrink-0"></i><span>Leaderboard</span>
+        </a>
+        <a href="{% url 'notifications:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'notifications' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center justify-between px-3 py-2.5 rounded-none transition">
+          <span class="flex items-center gap-3"><i data-lucide="bell" class="w-4 h-4 shrink-0"></i><span>Notifications</span></span>
+          {% if unread_notifications_count %}<span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#C39A58] text-[#193653]">{{ unread_notifications_count }}</span>{% endif %}
+        </a>
+        <a href="{% url 'accounts:profile' %}" class="sidebar-link {% if request.resolver_match.url_name == 'profile' %}bg-white/15 text-white font-medium{% else %}text-white/75 hover:bg-white/8 hover:text-white{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-none transition">
+          <i data-lucide="user-circle" class="w-4 h-4 shrink-0"></i><span>My Profile</span>
+        </a>
+      {% endif %}
+    {% else %}
+      <div class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-white/45">Explore</div>
+      <a href="{% url 'core:landing' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-none text-white/75 hover:bg-white/8 hover:text-white transition">
+        <i data-lucide="home" class="w-4 h-4"></i><span>Home</span>
+      </a>
+      <a href="{% url 'academics:question_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-none text-white/75 hover:bg-white/8 hover:text-white transition">
+        <i data-lucide="compass" class="w-4 h-4"></i><span>Questions</span>
+      </a>
+      <a href="{% url 'resources:resource_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-none text-white/75 hover:bg-white/8 hover:text-white transition">
+        <i data-lucide="file-text" class="w-4 h-4"></i><span>Study Library</span>
+      </a>
+      <a href="{% url 'academics:subject_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-none text-white/75 hover:bg-white/8 hover:text-white transition">
+        <i data-lucide="book-open" class="w-4 h-4"></i><span>Subjects</span>
+      </a>
+      <a href="{% url 'academics:leaderboard' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-none text-white/75 hover:bg-white/8 hover:text-white transition">
+        <i data-lucide="trophy" class="w-4 h-4"></i><span>Leaderboard</span>
+      </a>
+    {% endif %}
+  </nav>
+
+  <!-- Sidebar Footer -->
+  <div class="p-3 border-t border-white/10 shrink-0">
+    {% if user.is_authenticated %}
+      <div class="px-3 py-2 rounded-none bg-white/5 border border-white/10 flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full bg-[#397B70] flex items-center justify-center text-xs font-semibold text-white shrink-0">
+          {{ user.get_short_name|slice:":1"|upper }}
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-medium text-white truncate">{{ user.get_full_name }}</p>
+          <p class="text-[11px] text-white/55 truncate">{{ user.get_role_display }}</p>
+        </div>
+        <a href="{% url 'accounts:logout' %}" title="Sign Out" class="text-white/60 hover:text-white transition p-1">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </a>
+      </div>
+    {% else %}
+      <a href="{% url 'accounts:login' %}" class="w-full py-2.5 rounded-none bg-[#C39A58] text-[#193653] font-semibold text-xs flex items-center justify-center gap-2 hover:bg-[#d1a866] transition">
+        <i data-lucide="log-in" class="w-4 h-4"></i> University Login
+      </a>
+    {% endif %}
+  </div>
+</aside>

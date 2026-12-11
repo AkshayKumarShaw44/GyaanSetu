@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+
+{% block title %}GyaanSetu — Knowledge Grows When We Share{% endblock %}
+
+{% block layout %}
+<!-- Public Editorial Header -->
+<header class="sticky top-0 z-30 bg-[#F7F5EF]/95 backdrop-blur-sm border-b border-[#C6BFA9]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <a href="{% url 'core:landing' %}" class="block">
+      {% include 'components/logo.html' with variant='light' subtitle=platform_settings.university_name|default:'University Academic Portal' %}
+    </a>
+
+    <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-[#25364A]">
+      <a href="#how-it-works" class="hover:text-[#193653] transition">How It Works</a>
+      <a href="{% url 'academics:question_list' %}" class="hover:text-[#193653] transition">Questions</a>
+      <a href="{% url 'resources:resource_list' %}" class="hover:text-[#193653] transition">Study Library</a>
+      <a href="{% url 'academics:subject_list' %}" class="hover:text-[#193653] transition">Subjects</a>
+      <a href="{% url 'academics:leaderboard' %}" class="hover:text-[#193653] transition">Contributors</a>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a href="{% url 'core:global_search' %}" class="p-2 rounded-none border border-[#C6BFA9] bg-white text-[#25364A] hover:bg-[#F7F5EF] transition" title="Search Knowledge Base">
+        <i data-lucide="search" class="w-4 h-4"></i>
+      </a>
+      <a href="{% url 'accounts:login' %}" class="btn-primary px-4 py-2 text-sm">
+        <i data-lucide="log-in" class="w-4 h-4"></i> University Login
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- Hero Section -->
+<section class="relative overflow-hidden border-b border-[#C6BFA9] bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 grid lg:grid-cols-12 gap-12 items-center">
+    <div class="lg:col-span-7">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#397B70]/10 border border-[#397B70]/20 text-[#397B70] text-xs font-semibold tracking-wide uppercase mb-6">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        Faculty-Verified University Knowledge Network
+      </div>
+      <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl text-[#193653] leading-[1.1] tracking-tight mb-6">
+        Knowledge Grows When We Share.
+      </h1>
+      <p class="text-base sm:text-lg text-[#738092] leading-relaxed max-w-2xl mb-8">
+        Ask questions, learn from experienced faculty, discover verified study materials and grow together with your academic community.
+      </p>
+      <div class="flex flex-wrap items-center gap-3.5">
+        <a href="{% url 'academics:question_list' %}" class="btn-primary px-6 py-3 text-sm font-medium shadow-sm">
+          Explore GyaanSetu <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </a>
+        <a href="{% url 'accounts:login' %}" class="btn-secondary px-6 py-3 text-sm font-medium">
+          <i data-lucide="graduation-cap" class="w-4 h-4 text-[#C39A58]"></i> Student Login
+        </a>
+      </div>
+
+      <!-- Live University Metrics -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-12 pt-8 border-t border-[#C6BFA9]">
+        <div>
+          <p class="font-serif text-2xl sm:text-3xl text-[#193653]">{{ total_questions }}</p>
+          <p class="text-xs text-[#738092] font-medium mt-0.5">Academic Doubts</p>
+        </div>
+        <div>
+          <p class="font-serif text-2xl sm:text-3xl text-[#397B70]">{{ verified_answers }}</p>
+          <p class="text-xs text-[#738092] font-medium mt-0.5">Faculty Verified</p>
+        </div>
+        <div>
+          <p class="font-serif text-2xl sm:text-3xl text-[#193653]">{{ total_resources }}</p>
+          <p class="text-xs text-[#738092] font-medium mt-0.5">Approved Notes</p>
+        </div>
+        <div>
+          <p class="font-serif text-2xl sm:text-3xl text-[#C39A58]">{{ total_answers }}</p>
+          <p class="text-xs text-[#738092] font-medium mt-0.5">Peer &amp; Faculty Answers</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Editorial Academic Preview Card -->
+    <div class="lg:col-span-5">
+      <div class="academic-card bg-[#F7F5EF] p-6 space-y-4">
+        <div class="flex items-center justify-between border-b-2 border-[#193653] pb-2.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#193653]">Academic Gazette &middot; Live Exchange</span>
+          <span class="badge-faculty-verified"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Live Feed</span>
+        </div>
+
+        {% for q in recent_questions|slice:":3" %}
+          <a href="{% url 'academics:question_detail' q.id %}" class="block bg-white border border-[#193653]/35 rounded-[2px] p-4 hover:border-[#193653] transition">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-semibold text-[#397B70] bg-[#397B70]/10 px-2 py-0.5 rounded">{{ q.subject.subject_code }}</span>
+              <span class="text-[11px] text-[#738092]">{{ q.get_answers_count }} answer{{ q.get_answers_count|pluralize }}</span>
+            </div>
+            <p class="text-sm font-medium text-[#193653] line-clamp-2 leading-snug">{{ q.title }}</p>
+          </a>
+        {% empty %}
+          <div class="bg-white border border-[#C6BFA9] rounded-none p-5 text-center text-sm text-[#738092]">
+            Explore peer questions and faculty explanations across every university semester.
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 1. How GyaanSetu Works -->
+<section id="how-it-works" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="max-w-2xl mb-12">
+    <span class="text-xs font-semibold uppercase tracking-widest text-[#397B70]">Structured Academic Hierarchy</span>
+    <h2 class="font-serif text-3xl sm:text-4xl text-[#193653] mt-2">How GyaanSetu Works</h2>
+    <p class="text-sm sm:text-base text-[#738092] mt-3 leading-relaxed">
+      Designed specifically for universities — combining peer collaboration with authoritative faculty review.
+    </p>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-6">
+    <!-- Ask Academic Questions -->
+    <div class="academic-card p-6">
+      <div class="w-11 h-11 rounded-none bg-[#193653]/8 text-[#193653] flex items-center justify-center mb-5">
+        <i data-lucide="message-square-plus" class="w-5 h-5"></i>
+      </div>
+      <h3 class="font-serif text-xl text-[#193653] mb-2">1. Ask Academic Questions</h3>
+      <p class="text-sm text-[#738092] leading-relaxed">
+        Post subject-tagged doubts with Markdown formatting, code blocks, and diagrams. Never lose track of unresolved coursework questions.
+      </p>
+    </div>
+
+    <!-- Learn from Faculty -->
+    <div class="academic-card p-6">
+      <div class="w-11 h-11 rounded-none bg-[#397B70]/12 text-[#397B70] flex items-center justify-center mb-5">
+        <i data-lucide="shield-check" class="w-5 h-5"></i>
+      </div>
+      <h3 class="font-serif text-xl text-[#193653] mb-2">2. Learn from Faculty</h3>
+      <p class="text-sm text-[#738092] leading-relaxed">
+        Professors answer unanswered subject queues and stamp high-quality peer explanations with the official <strong class="text-[#397B70]">Verified by Faculty</strong> seal.
+      </p>
+    </div>
+
+    <!-- Discover Verified Study Notes -->
+    <div class="academic-card p-6">
+      <div class="w-11 h-11 rounded-none bg-[#C39A58]/15 text-[#9c7636] flex items-center justify-center mb-5">
+        <i data-lucide="book-open-check" class="w-5 h-5"></i>
+      </div>
+      <h3 class="font-serif text-xl text-[#193653] mb-2">3. Discover Verified Study Notes</h3>
+      <p class="text-sm text-[#738092] leading-relaxed">
+        Browse unit-wise lecture notes, past papers, and assignments with instant in-browser PDF previews vetted by subject faculty.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Explore Academic Subjects -->
+<section class="py-16 bg-white border-y border-[#C6BFA9]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-widest text-[#C39A58]">Curriculum Directory</span>
+        <h2 class="font-serif text-3xl text-[#193653] mt-1.5">Explore Academic Subjects</h2>
+      </div>
+      <a href="{% url 'academics:subject_list' %}" class="btn-secondary px-4 py-2 text-xs">
+        View All Subjects <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+      </a>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for subject in subjects %}
+        <a href="{% url 'academics:subject_detail' subject.id %}" class="academic-card p-5 block group">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-1 rounded-none bg-[#193653]/8 text-[#193653] font-mono text-xs font-semibold">{{ subject.subject_code }}</span>
+            <span class="text-xs text-[#738092]">Semester {{ subject.semester }}</span>
+          </div>
+          <h3 class="font-serif text-lg text-[#193653] group-hover:text-[#397B70] transition mb-1.5">{{ subject.name }}</h3>
+          <p class="text-xs text-[#738092] mb-4 line-clamp-2">{{ subject.department }}</p>
+          <div class="flex items-center gap-4 text-xs text-[#738092] pt-3 border-t border-[#C6BFA9]">
+            <span><strong class="text-[#193653]">{{ subject.get_questions_count }}</strong> questions</span>
+            <span><strong class="text-[#397B70]">{{ subject.get_resources_count }}</strong> notes</span>
+          </div>
+        </a>
+      {% empty %}
+        <div class="col-span-full text-center py-8 text-sm text-[#738092]">Subjects will appear once configured by the university administrator.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 3. Meet Top Contributors & Why GyaanSetu -->
+<section class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="grid lg:grid-cols-12 gap-10">
+    <!-- Top Contributors -->
+    <div class="lg:col-span-6">
+      <span class="text-xs font-semibold uppercase tracking-widest text-[#397B70]">Academic Recognition</span>
+      <h2 class="font-serif text-3xl text-[#193653] mt-1.5 mb-6">Meet Top Contributors</h2>
+      <div class="space-y-3">
+        {% for sp in top_students %}
+          <div class="academic-card p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-[#193653] text-white font-semibold flex items-center justify-center text-sm">
+                {{ sp.user.get_short_name|slice:":1"|upper }}
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-[#193653]">{{ sp.user.get_full_name }}</p>
+                <p class="text-xs text-[#738092]">{{ sp.department }} &middot; Sem {{ sp.semester }}</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-[#C39A58]/15 text-[#9c7636] text-xs font-semibold">
+              {{ sp.reputation_points }} pts
+            </span>
+          </div>
+        {% empty %}
+          <p class="text-sm text-[#738092]">Student contributors will appear here as academic activity grows.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Why GyaanSetu -->
+    <div class="lg:col-span-6">
+      <span class="text-xs font-semibold uppercase tracking-widest text-[#C39A58]">Built For Academic Trust</span>
+      <h2 class="font-serif text-3xl text-[#193653] mt-1.5 mb-6">Why GyaanSetu?</h2>
+      <div class="academic-card p-6 space-y-5">
+        <div class="flex gap-3.5">
+          <i data-lucide="lock" class="w-5 h-5 text-[#193653] shrink-0 mt-0.5"></i>
+          <div>
+            <h4 class="text-sm font-semibold text-[#193653]">Verified University Accounts Only</h4>
+            <p class="text-xs text-[#738092] mt-1 leading-relaxed">No anonymous spam. All student and faculty accounts are provisioned by university administration with strict role authorization.</p>
+          </div>
+        </div>
+        <div class="flex gap-3.5">
+          <i data-lucide="check-circle" class="w-5 h-5 text-[#397B70] shrink-0 mt-0.5"></i>
+          <div>
+            <h4 class="text-sm font-semibold text-[#193653]">Zero Unverified Misinformation</h4>
+            <p class="text-xs text-[#738092] mt-1 leading-relaxed">Student-uploaded notes remain queued until vetted by subject faculty, ensuring reliable exam and coursework preparation.</p>
+          </div>
+        </div>
+        <div class="flex gap-3.5">
+          <i data-lucide="award" class="w-5 h-5 text-[#C39A58] shrink-0 mt-0.5"></i>
+          <div>
+            <h4 class="text-sm font-semibold text-[#193653]">Merit-Based Academic Reputation</h4>
+            <p class="text-xs text-[#738092] mt-1 leading-relaxed">Students earn academic reputation and badges for clear explanations, accepted solutions, and faculty-endorsed notes.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-[#193653] text-white/80 py-12 border-t border-[#294C68]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-3 gap-8">
+    <div>
+      <div class="mb-3">
+        {% include 'components/logo.html' with variant='dark' %}
+      </div>
+      <p class="text-xs text-white/65 leading-relaxed">
+        Connecting Knowledge, Empowering Students. A centralized university knowledge-sharing and faculty-verified study portal.
+      </p>
+    </div>
+    <div>
+      <h5 class="text-xs font-semibold uppercase tracking-wider text-white mb-3">Academic Portal</h5>
+      <ul class="space-y-2 text-xs">
+        <li><a href="{% url 'academics:question_list' %}" class="hover:text-white transition">Browse Questions</a></li>
+        <li><a href="{% url 'resources:resource_list' %}" class="hover:text-white transition">Study Material Library</a></li>
+        <li><a href="{% url 'academics:subject_list' %}" class="hover:text-white transition">Subjects Directory</a></li>
+        <li><a href="{% url 'academics:leaderboard' %}" class="hover:text-white transition">Contributor Leaderboard</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5 class="text-xs font-semibold uppercase tracking-wider text-white mb-3">University Administration</h5>
+      <p class="text-xs text-white/65 mb-2">{{ platform_settings.university_name|default:"GyaanSetu University" }}</p>
+      <p class="text-xs text-white/65 mb-4">Support: {{ platform_settings.contact_email|default:"academics@gyaansetu.ac.in" }}</p>
+      <a href="{% url 'accounts:login' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-none bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition">
+        <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Portal Sign In
+      </a>
+    </div>
+  </div>
+</footer>
+{% endblock %}

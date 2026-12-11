@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block layout %}
+<div class="min-h-screen flex bg-[#F7F5EF]">
+  <!-- Mobile Sidebar Overlay -->
+  <div id="sidebar-overlay" class="fixed inset-0 bg-[#193653]/40 z-30 hidden lg:hidden backdrop-blur-[1px]"></div>
+
+  <!-- Sidebar -->
+  {% include 'components/sidebar.html' %}
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col lg:pl-64 min-w-0">
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur-sm border-b border-[#C6BFA9] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 flex-1 min-w-0">
+        <!-- Mobile Menu Toggle -->
+        <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-none border border-[#C6BFA9] text-[#193653] hover:bg-[#F7F5EF] transition" aria-label="Toggle Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Global Search Bar with Live Dropdown -->
+        <form action="{% url 'core:global_search' %}" method="get" class="relative flex-1 max-w-xl">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-[#738092] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="global-search-input" type="text" name="q" value="{{ request.GET.q|default:'' }}" autocomplete="off"
+              placeholder="Search academic doubts, faculty answers, subjects, or study notes..."
+              class="w-full pl-10 pr-4 py-2 text-sm bg-[#F7F5EF]/70 border border-[#193653]/35 rounded-none text-[#25364A] placeholder-[#738092] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#193653]/20 focus:border-[#193653] transition">
+          </div>
+          <div id="search-suggestions-dropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-[#193653]/25 rounded-none shadow-lg overflow-hidden z-50"></div>
+        </form>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        {% if user.is_authenticated %}
+          {% if user.is_student %}
+            <a href="{% url 'academics:ask_question' %}" class="hidden sm:inline-flex btn-primary px-3.5 py-2 text-xs font-medium">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Ask Doubt
+            </a>
+          {% elif user.is_teacher %}
+            <a href="{% url 'resources:upload_resource' %}" class="hidden sm:inline-flex btn-teal px-3.5 py-2 text-xs font-medium">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Publish Notes
+            </a>
+          {% endif %}
+
+          <!-- Role Badge -->
+          <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border
+            {% if user.is_admin_user %}bg-[#193653]/8 text-[#193653] border-[#193653]/20
+            {% elif user.is_teacher %}bg-[#397B70]/12 text-[#397B70] border-[#397B70]/25
+            {% else %}bg-[#C39A58]/15 text-[#9c7636] border-[#C39A58]/30{% endif %}">
+            {% if user.is_admin_user %}<i data-lucide="shield" class="w-3 h-3"></i> Admin
+            {% elif user.is_teacher %}<i data-lucide="award" class="w-3 h-3"></i> Faculty
+            {% else %}<i data-lucide="graduation-cap" class="w-3 h-3"></i> Student{% endif %}
+          </span>
+
+          <!-- Notification Dropdown -->
+          <div class="relative">
+            <button id="notif-dropdown-btn" type="button" class="relative p-2 rounded-none border border-[#C6BFA9] bg-white text-[#25364A] hover:bg-[#F7F5EF] transition" aria-label="Notifications">
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              {% if unread_notifications_count %}
+                <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#B65353] text-white text-[10px] font-bold flex items-center justify-center">
+                  {{ unread_notifications_count }}
+                </span>
+              {% endif %}
+            </button>
+            <div id="notif-dropdown-menu" class="hidden absolute right-0 mt-2 w-80 academic-card shadow-xl overflow-hidden z-50">
+              <div class="px-4 py-3 border-b border-[#C6BFA9] flex items-center justify-between bg-[#F7F5EF]/50">
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#193653]">Notifications</span>
+                <a href="{% url 'notifications:list' %}" class="text-xs font-medium text-[#397B70] hover:underline">View all</a>
+              </div>
+              <div class="p-4 text-center">
+                {% if unread_notifications_count %}
+                  <p class="text-sm text-[#25364A] mb-3">You have <span class="font-semibold text-[#193653]">{{ unread_notifications_count }}</span> unread academic alert{{ unread_notifications_count|pluralize }}.</p>
+                  <a href="{% url 'notifications:list' %}" class="btn-primary px-4 py-2 text-xs w-full">Open Notification Center</a>
+                {% else %}
+                  <i data-lucide="bell-off" class="w-6 h-6 text-[#738092]/50 mx-auto mb-2"></i>
+                  <p class="text-xs text-[#738092]">All caught up! No unread alerts.</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile Dropdown -->
+          <div class="relative">
+            <button id="profile-dropdown-btn" type="button" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-none border border-[#C6BFA9] bg-white hover:bg-[#F7F5EF] transition">
+              {% if user.get_avatar_url %}
+                <img src="{{ user.get_avatar_url }}" alt="{{ user.get_full_name }}" class="w-7 h-7 rounded-none object-cover">
+              {% else %}
+                <div class="w-7 h-7 rounded-none bg-[#193653] text-white text-xs font-semibold flex items-center justify-center">
+                  {{ user.get_short_name|slice:":1"|upper }}
+                </div>
+              {% endif %}
+              <span class="hidden sm:block text-xs font-medium text-[#25364A] max-w-[110px] truncate">{{ user.get_full_name }}</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#738092]"></i>
+            </button>
+            <div id="profile-dropdown-menu" class="hidden absolute right-0 mt-2 w-56 academic-card shadow-xl py-1.5 z-50">
+              <div class="px-4 py-2.5 border-b border-[#C6BFA9]">
+                <p class="text-xs font-semibold text-[#193653] truncate">{{ user.get_full_name }}</p>
+                <p class="text-[11px] text-[#738092] truncate">{{ user.email }}</p>
+              </div>
+              <a href="{% url 'accounts:role_redirect' %}" class="flex items-center gap-2.5 px-4 py-2 text-xs text-[#25364A] hover:bg-[#F7F5EF]">
+                <i data-lucide="layout-dashboard" class="w-3.5 h-3.5 text-[#738092]"></i> My Dashboard
+              </a>
+              <a href="{% url 'accounts:profile' %}" class="flex items-center gap-2.5 px-4 py-2 text-xs text-[#25364A] hover:bg-[#F7F5EF]">
+                <i data-lucide="user" class="w-3.5 h-3.5 text-[#738092]"></i> Academic Profile
+              </a>
+              {% if not user.is_admin_user %}
+                <a href="{% url 'accounts:edit_profile' %}" class="flex items-center gap-2.5 px-4 py-2 text-xs text-[#25364A] hover:bg-[#F7F5EF]">
+                  <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-[#738092]"></i> Edit Profile
+                </a>
+              {% endif %}
+              <a href="{% url 'academics:bookmarks_list' %}" class="flex items-center gap-2.5 px-4 py-2 text-xs text-[#25364A] hover:bg-[#F7F5EF]">
+                <i data-lucide="bookmark" class="w-3.5 h-3.5 text-[#738092]"></i> Saved Bookmarks
+              </a>
+              <div class="my-1 border-t border-[#C6BFA9]"></div>
+              <a href="{% url 'accounts:logout' %}" class="flex items-center gap-2.5 px-4 py-2 text-xs text-[#B65353] hover:bg-[#B65353]/5 font-medium">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Sign Out
+              </a>
+            </div>
+          </div>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="btn-primary px-4 py-2 text-xs">Sign In</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <!-- Pinned University Announcement Banner -->
+    {% if recent_announcements %}
+      <div class="bg-[#193653]/5 border-b border-[#C6BFA9] px-4 sm:px-6 lg:px-8 py-2">
+        <div class="max-w-7xl mx-auto flex items-center gap-2.5 text-xs text-[#193653]">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#C39A58]/20 text-[#916d2f] font-semibold shrink-0">
+            <i data-lucide="megaphone" class="w-3 h-3"></i> Notice
+          </span>
+          <p class="truncate font-medium">
+            {% with ann=recent_announcements.0 %}
+              <strong>{{ ann.title }}:</strong> {{ ann.content|truncatechars:130 }}
+            {% endwith %}
+          </p>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Main Page Content -->
+    <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10 max-w-7xl w-full mx-auto">
+      {% block breadcrumbs %}{% endblock %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Subtle Academic Footer -->
+    <footer class="hidden lg:block border-t border-[#C6BFA9] bg-white/60 px-8 py-4 text-xs text-[#738092]">
+      <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <span>&copy; {% now "Y" %} {{ platform_settings.university_name|default:"GyaanSetu University" }} &middot; {{ platform_settings.tagline|default:"Connecting Knowledge, Empowering Students" }}</span>
+        <span>Academic Session {{ platform_settings.academic_session|default:"2025-2026" }}</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  {% if user.is_authenticated %}
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#C6BFA9] px-2 py-1.5 flex items-center justify-around text-[11px] font-medium text-[#738092]">
+    <a href="{% url 'accounts:role_redirect' %}" class="flex flex-col items-center gap-0.5 px-2 py-1 text-[#193653]">
+      <i data-lucide="home" class="w-4 h-4"></i><span>Home</span>
+    </a>
+    <a href="{% url 'academics:question_list' %}" class="flex flex-col items-center gap-0.5 px-2 py-1 hover:text-[#193653]">
+      <i data-lucide="help-circle" class="w-4 h-4"></i><span>Questions</span>
+    </a>
+    {% if user.is_student %}
+    <a href="{% url 'academics:ask_question' %}" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[#397B70]">
+      <i data-lucide="plus-circle" class="w-5 h-5"></i><span>Ask</span>
+    </a>
+    {% endif %}
+    <a href="{% url 'resources:resource_list' %}" class="flex flex-col items-center gap-0.5 px-2 py-1 hover:text-[#193653]">
+      <i data-lucide="file-text" class="w-4 h-4"></i><span>Notes</span>
+    </a>
+    <a href="{% url 'accounts:profile' %}" class="flex flex-col items-center gap-0.5 px-2 py-1 hover:text-[#193653]">
+      <i data-lucide="user" class="w-4 h-4"></i><span>Profile</span>
+    </a>
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}

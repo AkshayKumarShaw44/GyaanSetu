@@ -1,0 +1,8 @@
+Django>=6.1,<6.2
+django-mongodb-backend>=6.1.0,<6.2
+pymongo>=4.7,<5.0
+dnspython>=2.7.0
+pillow>=11.0.0
+python-dotenv>=1.0.0
+markdown>=3.7
+pygments>=2.18.0

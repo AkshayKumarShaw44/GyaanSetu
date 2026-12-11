@@ -1,0 +1,205 @@
+/* GyaanSetu Premium Academic Broadsheet & Editorial Design System */
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --color-primary-navy: #193653;
+  --color-secondary-navy: #294C68;
+  --color-muted-teal: #397B70;
+  --color-warm-amber: #C39A58;
+  --color-main-bg: #F7F5EF;
+  --color-card-bg: #FFFFFF;
+  --color-border: #DDD8CB;
+  --color-main-text: #25364A;
+  --color-secondary-text: #738092;
+  --color-success: #39785B;
+  --color-warning: #B8863B;
+  --color-error: #B65353;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--color-main-bg);
+  color: var(--color-main-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-serif {
+  font-family: 'DM Serif Display', Georgia, serif;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Newspaper-Corner Editorial Card Styling */
+.academic-card {
+  position: relative;
+  background-color: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  /* Classic Broadsheet Corner Registration Ticks (L-brackets in all 4 corners) */
+  background-image:
+    linear-gradient(to right, #193653 10px, transparent 10px),
+    linear-gradient(to bottom, #193653 10px, transparent 10px),
+    linear-gradient(to left, #193653 10px, transparent 10px),
+    linear-gradient(to bottom, #193653 10px, transparent 10px),
+    linear-gradient(to right, #193653 10px, transparent 10px),
+    linear-gradient(to top, #193653 10px, transparent 10px),
+    linear-gradient(to left, #193653 10px, transparent 10px),
+    linear-gradient(to top, #193653 10px, transparent 10px);
+  background-position:
+    left top, left top,
+    right top, right top,
+    left bottom, left bottom,
+    right bottom, right bottom;
+  background-size:
+    12px 1.5px, 1.5px 12px,
+    12px 1.5px, 1.5px 12px,
+    12px 1.5px, 1.5px 12px,
+    12px 1.5px, 1.5px 12px;
+  background-repeat: no-repeat;
+  box-shadow: 3px 3px 0px #EAE6DA;
+  transition: border-color 0.2s ease, box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s ease;
+}
+
+.academic-card:hover {
+  border-color: rgba(25, 54, 83, 0.42);
+  box-shadow: 4px 4px 0px #DED8C6;
+}
+
+/* Editorial double-rule newspaper divider */
+.newspaper-rule {
+  border-top: 2px solid #193653;
+  border-bottom: 1px solid #DDD8CB;
+  padding-top: 2px;
+}
+
+/* Custom button styles (Crisp Editorial Corners) */
+.btn-primary {
+  background-color: var(--color-primary-navy);
+  color: #FFFFFF;
+  border: 1px solid var(--color-primary-navy);
+  border-radius: 3px;
+  font-weight: 500;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-secondary-navy);
+  border-color: var(--color-secondary-navy);
+  transform: translateY(-1px);
+  box-shadow: 2px 2px 0px rgba(25, 54, 83, 0.18);
+}
+
+.btn-secondary {
+  background-color: #FFFFFF;
+  color: var(--color-primary-navy);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  font-weight: 500;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-secondary:hover {
+  background-color: #F7F5EF;
+  border-color: #193653;
+}
+
+.btn-accent {
+  background-color: var(--color-warm-amber);
+  color: #FFFFFF;
+  border: 1px solid var(--color-warm-amber);
+  border-radius: 3px;
+  font-weight: 500;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-accent:hover {
+  background-color: #b08745;
+  border-color: #b08745;
+  transform: translateY(-1px);
+}
+
+.btn-teal {
+  background-color: var(--color-muted-teal);
+  color: #FFFFFF;
+  border: 1px solid var(--color-muted-teal);
+  border-radius: 3px;
+  font-weight: 500;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-teal:hover {
+  background-color: #2e665d;
+  border-color: #2e665d;
+  transform: translateY(-1px);
+}
+
+/* Verification Badge */
+.badge-faculty-verified {
+  background-color: rgba(57, 123, 112, 0.1);
+  color: var(--color-muted-teal);
+  border: 1px solid rgba(57, 123, 112, 0.3);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d4d0c4;
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a9a495;
+}
+
+/* Code block highlight */
+pre code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.875rem;
+}
+
+/* Animated toasts */
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.toast-animate {
+  animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

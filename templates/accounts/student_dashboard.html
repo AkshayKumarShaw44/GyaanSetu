@@ -1,0 +1,175 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Student Dashboard — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Welcome Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl text-[#193653]">Welcome back, {{ user.get_full_name }}</h1>
+      <p class="text-sm text-[#738092] mt-1">
+        {% if profile %}{{ profile.enrollment_number }} &middot; {{ profile.department }} &middot; Semester {{ profile.semester }}{% endif %}
+      </p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="{% url 'resources:upload_resource' %}" class="btn-secondary px-4 py-2 text-xs">
+        <i data-lucide="upload" class="w-3.5 h-3.5"></i> Share Notes
+      </a>
+      <a href="{% url 'academics:ask_question' %}" class="btn-primary px-4 py-2 text-xs">
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Ask Doubt
+      </a>
+    </div>
+  </div>
+
+  <!-- Personal Contribution Stats -->
+  <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+    <div class="academic-card p-4">
+      <p class="text-xs font-medium text-[#738092]">Reputation</p>
+      <p class="font-serif text-2xl text-[#C39A58] mt-1">{{ stats.reputation }} <span class="text-xs font-sans text-[#738092]">pts</span></p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs font-medium text-[#738092]">Questions Asked</p>
+      <p class="font-serif text-2xl text-[#193653] mt-1">{{ stats.questions_asked }}</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs font-medium text-[#738092]">Peer Answers</p>
+      <p class="font-serif text-2xl text-[#397B70] mt-1">{{ stats.answers_contributed }}</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs font-medium text-[#738092]">Accepted Solutions</p>
+      <p class="font-serif text-2xl text-[#39785B] mt-1">{{ stats.solutions_accepted }}</p>
+    </div>
+    <div class="academic-card p-4 col-span-2 lg:col-span-1">
+      <p class="text-xs font-medium text-[#738092]">Notes Shared</p>
+      <p class="font-serif text-2xl text-[#193653] mt-1">{{ stats.notes_uploaded }}</p>
+    </div>
+  </div>
+
+  <!-- Followed Subjects Strip -->
+  <section>
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-serif text-xl text-[#193653]">Your Academic Subjects</h2>
+      <a href="{% url 'academics:subject_list' %}" class="text-xs font-medium text-[#397B70] hover:underline">Explore all subjects</a>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {% for sub in followed_subjects %}
+        <a href="{% url 'academics:subject_detail' sub.id %}" class="academic-card p-4 block group">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs font-semibold text-[#193653] bg-[#193653]/8 px-2 py-0.5 rounded">{{ sub.subject_code }}</span>
+            <span class="text-[11px] text-[#738092]">Sem {{ sub.semester }}</span>
+          </div>
+          <h3 class="text-sm font-semibold text-[#193653] group-hover:text-[#397B70] truncate">{{ sub.name }}</h3>
+          <p class="text-xs text-[#738092] mt-2">{{ sub.get_questions_count }} questions &middot; {{ sub.get_resources_count }} notes</p>
+        </a>
+      {% empty %}
+        <div class="col-span-full academic-card p-6 text-center text-sm text-[#738092]">
+          Follow subjects to personalize your study feed.
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Main Two-Column Grid -->
+  <div class="grid lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-8 space-y-6">
+      <!-- Questions Awaiting Answers -->
+      <section class="academic-card p-5">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#C6BFA9]">
+          <h2 class="font-serif text-xl text-[#193653]">Help Peers: Unanswered Doubts</h2>
+          <a href="{% url 'academics:question_list' %}?status=unanswered" class="text-xs font-medium text-[#397B70] hover:underline">View queue</a>
+        </div>
+        <div class="space-y-3">
+          {% for q in unanswered_questions %}
+            <a href="{% url 'academics:question_detail' q.id %}" class="block p-3.5 rounded-none border border-[#C6BFA9] hover:bg-[#F7F5EF]/60 transition">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-mono font-semibold text-[#193653]">{{ q.subject.subject_code }}</span>
+                <span class="text-[11px] text-[#738092]">{{ q.created_at|timesince }} ago</span>
+              </div>
+              <p class="text-sm font-medium text-[#193653]">{{ q.title }}</p>
+            </a>
+          {% empty %}
+            <p class="text-sm text-[#738092] py-4 text-center">No unanswered doubts in your subjects right now.</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Faculty Answered Highlights -->
+      <section class="academic-card p-5">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#C6BFA9]">
+          <h2 class="font-serif text-xl text-[#193653]">Recently Answered by Faculty</h2>
+          <a href="{% url 'academics:question_list' %}?status=teacher_answered" class="text-xs font-medium text-[#397B70] hover:underline">Browse all</a>
+        </div>
+        <div class="space-y-3">
+          {% for q in teacher_answered_questions %}
+            <a href="{% url 'academics:question_detail' q.id %}" class="block p-3.5 rounded-none border border-[#C6BFA9] hover:bg-[#F7F5EF]/60 transition">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-mono font-semibold text-[#397B70]">{{ q.subject.subject_code }}</span>
+                <span class="badge-faculty-verified">Faculty Answered</span>
+              </div>
+              <p class="text-sm font-medium text-[#193653]">{{ q.title }}</p>
+            </a>
+          {% empty %}
+            <p class="text-sm text-[#738092] py-4 text-center">Faculty answers will appear here.</p>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Rail -->
+    <div class="lg:col-span-4 space-y-6">
+      <!-- My Recent Questions -->
+      <section class="academic-card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-serif text-lg text-[#193653]">My Recent Questions</h2>
+          <a href="{% url 'accounts:my_contributions' %}" class="text-xs text-[#397B70] hover:underline">All</a>
+        </div>
+        <div class="space-y-2.5">
+          {% for q in my_recent_questions %}
+            <a href="{% url 'academics:question_detail' q.id %}" class="block p-3 rounded-none bg-[#F7F5EF]/70 border border-[#C6BFA9] hover:border-[#193653]/30 transition">
+              <p class="text-xs font-semibold text-[#193653] line-clamp-1">{{ q.title }}</p>
+              <div class="flex items-center justify-between text-[11px] text-[#738092] mt-1">
+                <span>{{ q.get_answers_count }} answer{{ q.get_answers_count|pluralize }}</span>
+                <span class="{% if q.status == 'resolved' %}text-[#39785B] font-semibold{% endif %}">{{ q.get_status_display }}</span>
+              </div>
+            </a>
+          {% empty %}
+            <p class="text-xs text-[#738092]">You haven't asked a question yet.</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Recent Verified Notes -->
+      <section class="academic-card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-serif text-lg text-[#193653]">Recent Study Materials</h2>
+          <a href="{% url 'resources:resource_list' %}" class="text-xs text-[#397B70] hover:underline">Library</a>
+        </div>
+        <div class="space-y-2.5">
+          {% for res in recent_materials %}
+            <a href="{% url 'resources:resource_detail' res.id %}" class="block p-3 rounded-none border border-[#C6BFA9] hover:bg-[#F7F5EF]/60 transition">
+              <p class="text-xs font-semibold text-[#193653] truncate">{{ res.title }}</p>
+              <p class="text-[11px] text-[#738092] mt-1">{{ res.subject.subject_code }} &middot; {{ res.unit }}</p>
+            </a>
+          {% empty %}
+            <p class="text-xs text-[#738092]">No study materials found.</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Achievements -->
+      {% if user_achievements %}
+      <section class="academic-card p-5">
+        <h2 class="font-serif text-lg text-[#193653] mb-3">Earned Badges</h2>
+        <div class="flex flex-wrap gap-2">
+          {% for ua in user_achievements %}
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#C39A58]/15 text-[#916d2f] text-xs font-semibold">
+              <i data-lucide="{{ ua.achievement.icon|default:'award' }}" class="w-3.5 h-3.5"></i> {{ ua.achievement.title }}
+            </span>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

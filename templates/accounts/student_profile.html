@@ -1,0 +1,113 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}{{ profile_user.get_full_name }} — Student Profile{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Profile Banner Card -->
+  <div class="academic-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+    <div class="flex items-center gap-4">
+      {% if profile and profile.profile_image %}
+        <img src="{{ profile.profile_image.url }}" alt="{{ profile_user.get_full_name }}" class="w-16 h-16 rounded-none object-cover border border-[#C6BFA9]">
+      {% else %}
+        <div class="w-16 h-16 rounded-none bg-[#193653] text-white font-serif text-2xl flex items-center justify-center">
+          {{ profile_user.get_short_name|slice:":1"|upper }}
+        </div>
+      {% endif %}
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="font-serif text-2xl sm:text-3xl text-[#193653]">{{ profile_user.get_full_name }}</h1>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#C39A58]/15 text-[#9c7636] text-xs font-semibold">Student</span>
+        </div>
+        {% if profile %}
+          <p class="text-sm text-[#738092] mt-1">
+            {{ profile.enrollment_number }} &middot; {{ profile.department }} &middot; Semester {{ profile.semester }} ({{ profile.academic_year }})
+          </p>
+          {% if profile.bio %}<p class="text-sm text-[#25364A] mt-2">{{ profile.bio }}</p>{% endif %}
+        {% endif %}
+      </div>
+    </div>
+
+    {% if user.is_authenticated and user == profile_user %}
+      <a href="{% url 'accounts:edit_profile' %}" class="btn-secondary px-4 py-2 text-xs shrink-0">
+        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Profile
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+    <div class="academic-card p-4">
+      <p class="text-xs text-[#738092]">Reputation</p>
+      <p class="font-serif text-2xl text-[#C39A58] mt-1">{{ profile.reputation_points|default:0 }}</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs text-[#738092]">Questions Asked</p>
+      <p class="font-serif text-2xl text-[#193653] mt-1">{{ total_questions }}</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs text-[#738092]">Answers</p>
+      <p class="font-serif text-2xl text-[#397B70] mt-1">{{ total_answers }}</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs text-[#738092]">Accepted</p>
+      <p class="font-serif text-2xl text-[#39785B] mt-1">{{ accepted_answers }}</p>
+    </div>
+    <div class="academic-card p-4 col-span-2 sm:col-span-1">
+      <p class="text-xs text-[#738092]">Approved Notes</p>
+      <p class="font-serif text-2xl text-[#193653] mt-1">{{ total_notes }}</p>
+    </div>
+  </div>
+
+  <!-- Achievements -->
+  {% if achievements %}
+    <section class="academic-card p-5">
+      <h2 class="font-serif text-xl text-[#193653] mb-3">Academic Achievements</h2>
+      <div class="flex flex-wrap gap-2.5">
+        {% for ua in achievements %}
+          <div class="px-3.5 py-2 rounded-none bg-[#C39A58]/10 border border-[#C39A58]/25 flex items-center gap-2 text-xs">
+            <i data-lucide="{{ ua.achievement.icon|default:'award' }}" class="w-4 h-4 text-[#C39A58]"></i>
+            <div>
+              <p class="font-semibold text-[#193653]">{{ ua.achievement.title }}</p>
+              <p class="text-[11px] text-[#738092]">{{ ua.achievement.description }}</p>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- Activity Lists -->
+  <div class="grid lg:grid-cols-2 gap-6">
+    <section class="academic-card p-5">
+      <h2 class="font-serif text-xl text-[#193653] mb-4">Recent Questions</h2>
+      <div class="space-y-2.5">
+        {% for q in questions_asked %}
+          <a href="{% url 'academics:question_detail' q.id %}" class="block p-3 rounded-none border border-[#C6BFA9] hover:bg-[#F7F5EF]/60">
+            <p class="text-sm font-medium text-[#193653]">{{ q.title }}</p>
+            <p class="text-xs text-[#738092] mt-1">{{ q.subject.subject_code }} &middot; {{ q.created_at|date:"M d, Y" }}</p>
+          </a>
+        {% empty %}
+          <p class="text-sm text-[#738092]">No questions asked yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="academic-card p-5">
+      <h2 class="font-serif text-xl text-[#193653] mb-4">Contributed Answers</h2>
+      <div class="space-y-2.5">
+        {% for ans in answers_contributed %}
+          <a href="{% url 'academics:question_detail' ans.question.id %}#answer-{{ ans.id }}" class="block p-3 rounded-none border border-[#C6BFA9] hover:bg-[#F7F5EF]/60">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-sm font-medium text-[#193653] truncate">{{ ans.question.title }}</p>
+              {% if ans.is_faculty_verified %}<span class="badge-faculty-verified shrink-0">Verified</span>{% endif %}
+            </div>
+            <p class="text-xs text-[#738092] mt-1 line-clamp-1">{{ ans.body|truncatewords:16 }}</p>
+          </a>
+        {% empty %}
+          <p class="text-sm text-[#738092]">No answers contributed yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

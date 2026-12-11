@@ -1,0 +1,66 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Faculty Verification Hub — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="font-serif text-3xl text-[#193653]">Faculty Verification Workspace</h1>
+    <p class="text-sm text-[#738092] mt-1">Review and endorse peer answers and student-submitted study materials within your assigned subjects.</p>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6">
+    <!-- Unverified Peer Answers -->
+    <section class="academic-card p-5 space-y-4">
+      <h2 class="font-serif text-xl text-[#193653] pb-2 border-b border-[#C6BFA9]">Answers Awaiting Review ({{ unverified_answers|length }})</h2>
+      <div class="space-y-3">
+        {% for ans in unverified_answers %}
+          <div class="p-4 rounded-none border border-[#C6BFA9] space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-mono font-semibold text-[#193653]">{{ ans.question.subject.subject_code }}</span>
+              <span class="text-[#738092]">By {{ ans.author.get_full_name }}</span>
+            </div>
+            <a href="{% url 'academics:question_detail' ans.question.id %}#answer-{{ ans.id }}" class="text-sm font-semibold text-[#193653] hover:underline block">{{ ans.question.title }}</a>
+            <p class="text-xs text-[#738092] line-clamp-2">{{ ans.body|truncatewords:25 }}</p>
+            <form action="{% url 'academics:verify_answer' ans.id %}" method="post" class="flex gap-2 pt-1">
+              {% csrf_token %}
+              <input type="text" name="verification_note" placeholder="Verification note (optional)" class="flex-1 px-2.5 py-1.5 rounded-none border border-[#C6BFA9] text-xs">
+              <button type="submit" class="btn-teal px-3 py-1.5 text-xs">Verify</button>
+            </form>
+          </div>
+        {% empty %}
+          <p class="text-sm text-[#738092] py-6 text-center">No unverified answers pending review.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Pending Study Notes -->
+    <section class="academic-card p-5 space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-[#C6BFA9]">
+        <h2 class="font-serif text-xl text-[#193653]">Pending Study Materials ({{ pending_resources|length }})</h2>
+        <a href="{% url 'resources:pending_resources_queue' %}" class="text-xs text-[#397B70] hover:underline">Full Queue</a>
+      </div>
+      <div class="space-y-3">
+        {% for res in pending_resources %}
+          <div class="p-4 rounded-none border border-[#C6BFA9] space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-mono font-semibold text-[#193653]">{{ res.subject.subject_code }}</span>
+              <span class="text-[#B8863B] font-semibold">Pending Approval</span>
+            </div>
+            <a href="{% url 'resources:resource_detail' res.id %}" class="text-sm font-semibold text-[#193653] hover:underline block">{{ res.title }}</a>
+            <p class="text-xs text-[#738092]">Uploaded by {{ res.uploaded_by.get_full_name }} &middot; {{ res.formatted_size }}</p>
+            <div class="flex gap-2 pt-1">
+              <form action="{% url 'resources:verify_resource' res.id %}" method="post" class="inline">
+                {% csrf_token %}
+                <button type="submit" class="btn-teal px-3 py-1.5 text-xs">Approve &amp; Verify</button>
+              </form>
+              <a href="{% url 'resources:resource_detail' res.id %}" class="btn-secondary px-3 py-1.5 text-xs">Inspect File</a>
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-sm text-[#738092] py-6 text-center">No student-submitted study notes awaiting verification.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

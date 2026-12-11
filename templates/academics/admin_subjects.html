@@ -1,0 +1,61 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Subject Administration — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl text-[#193653]">Subject Administration</h1>
+      <p class="text-sm text-[#738092] mt-1">Create academic subjects, assign faculty coordinators, and monitor course statistics.</p>
+    </div>
+    <a href="{% url 'academics:admin_create_subject' %}" class="btn-primary px-4 py-2.5 text-sm">
+      <i data-lucide="plus" class="w-4 h-4"></i> Create Subject
+    </a>
+  </div>
+
+  <div class="academic-card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead class="bg-[#F7F5EF] border-b border-[#C6BFA9] text-xs uppercase tracking-wider text-[#738092]">
+          <tr>
+            <th class="px-5 py-3.5 font-semibold">Code &amp; Title</th>
+            <th class="px-5 py-3.5 font-semibold">Department &amp; Sem</th>
+            <th class="px-5 py-3.5 font-semibold">Assigned Faculty</th>
+            <th class="px-5 py-3.5 font-semibold">Questions / Notes</th>
+            <th class="px-5 py-3.5 font-semibold text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E9E7E0]">
+          {% for sub in subjects %}
+            <tr class="hover:bg-[#F7F5EF]/50 transition">
+              <td class="px-5 py-3.5">
+                <span class="font-mono text-xs font-semibold text-[#397B70] block">{{ sub.subject_code }}</span>
+                <a href="{% url 'academics:subject_detail' sub.id %}" class="font-semibold text-[#193653] hover:underline">{{ sub.name }}</a>
+              </td>
+              <td class="px-5 py-3.5 text-xs text-[#25364A]">
+                {{ sub.department }} <span class="text-[#738092]">(Sem {{ sub.semester }})</span>
+              </td>
+              <td class="px-5 py-3.5 text-xs text-[#25364A]">
+                {% for t in sub.assigned_teachers.all %}
+                  <span class="inline-block px-2 py-0.5 rounded bg-[#F7F5EF] border border-[#C6BFA9] mr-1 mb-1">{{ t.get_full_name }}</span>
+                {% empty %}
+                  <span class="text-[#738092]">Unassigned</span>
+                {% endfor %}
+              </td>
+              <td class="px-5 py-3.5 text-xs text-[#738092]">
+                <strong class="text-[#193653]">{{ sub.get_questions_count }}</strong> Qs &middot; <strong class="text-[#397B70]">{{ sub.get_resources_count }}</strong> Notes
+              </td>
+              <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-2">
+                <a href="{% url 'academics:admin_edit_subject' sub.id %}" class="px-2.5 py-1 rounded-none border border-[#C6BFA9] text-xs font-medium text-[#193653] hover:bg-[#F7F5EF]">Edit</a>
+                <a href="{% url 'academics:admin_delete_subject' sub.id %}" class="px-2.5 py-1 rounded-none border border-[#C6BFA9] text-xs font-medium text-[#B65353] hover:bg-[#B65353]/8">Delete</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="px-5 py-10 text-center text-sm text-[#738092]">No subjects configured yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

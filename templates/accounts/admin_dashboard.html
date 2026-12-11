@@ -1,0 +1,185 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Admin Dashboard — GyaanSetu{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl text-[#193653]">University Governance Overview</h1>
+      <p class="text-sm text-[#738092] mt-1">Real-time academic engagement, verification queues, and institutional metrics.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'accounts:admin_register_student' %}" class="btn-primary px-3.5 py-2 text-xs">
+        <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Register Student
+      </a>
+      <a href="{% url 'accounts:admin_register_teacher' %}" class="btn-secondary px-3.5 py-2 text-xs">
+        <i data-lucide="award" class="w-3.5 h-3.5 text-[#397B70]"></i> Add Faculty
+      </a>
+      <a href="{% url 'academics:admin_analytics' %}" class="btn-accent px-3.5 py-2 text-xs">
+        <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Full Analytics
+      </a>
+    </div>
+  </div>
+
+  <!-- 8 Live Statistical KPI Cards -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="academic-card p-4">
+      <p class="text-xs font-medium text-[#738092]">Registered Students</p>
+      <p class="font-serif text-3xl text-[#193653] mt-1">{{ total_students }}</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs font-medium text-[#738092]">Registered Faculty</p>
+      <p class="font-serif text-3xl text-[#397B70] mt-1">{{ total_teachers }}</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs font-medium text-[#738092]">Academic Subjects</p>
+      <p class="font-serif text-3xl text-[#193653] mt-1">{{ total_subjects }}</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs font-medium text-[#738092]">Total Questions</p>
+      <p class="font-serif text-3xl text-[#193653] mt-1">{{ total_questions }}</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs font-medium text-[#738092]">Total Answers</p>
+      <p class="font-serif text-3xl text-[#39785B] mt-1">{{ total_answers }}</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs font-medium text-[#738092]">Study Materials</p>
+      <p class="font-serif text-3xl text-[#193653] mt-1">{{ total_notes }}</p>
+    </div>
+    <a href="{% url 'academics:admin_verifications' %}" class="academic-card p-4 border-l-4 border-l-[#C39A58] block">
+      <p class="text-xs font-medium text-[#738092]">Pending Verifications</p>
+      <p class="font-serif text-3xl text-[#C39A58] mt-1">{{ pending_materials_count }}</p>
+    </a>
+    <a href="{% url 'core:admin_reports' %}" class="academic-card p-4 border-l-4 border-l-[#B65353] block">
+      <p class="text-xs font-medium text-[#738092]">Reported Content</p>
+      <p class="font-serif text-3xl text-[#B65353] mt-1">{{ pending_reports_count }}</p>
+    </a>
+  </div>
+
+  <!-- Interactive Chart & Resolution Progress -->
+  <div class="grid lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-8 academic-card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="font-serif text-xl text-[#193653]">Platform Activity Trends</h2>
+          <p class="text-xs text-[#738092]">Monthly questions, answers, and study notes aggregated from MongoDB</p>
+        </div>
+      </div>
+      <div class="h-64">
+        <canvas id="adminActivityChart"></canvas>
+      </div>
+    </div>
+
+    <div class="lg:col-span-4 academic-card p-5 flex flex-col justify-between">
+      <div>
+        <h2 class="font-serif text-xl text-[#193653] mb-1">Doubt Resolution Rate</h2>
+        <p class="text-xs text-[#738092]">Questions marked solved across all departments</p>
+      </div>
+      <div class="my-6 text-center">
+        <div class="inline-flex items-center justify-center w-36 h-36 rounded-full border-8 border-[#397B70]/20 relative">
+          <div class="text-center">
+            <span class="font-serif text-3xl text-[#193653] block">{{ resolution_rate }}%</span>
+            <span class="text-[11px] text-[#738092]">{{ resolved_questions }} / {{ total_questions }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-[#C6BFA9] flex justify-between text-xs text-[#738092]">
+        <span>Most Active Subjects</span>
+        <a href="{% url 'academics:admin_subjects' %}" class="text-[#397B70] font-medium hover:underline">Manage &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recently Registered Students, Teachers, and Active Subjects -->
+  <div class="grid lg:grid-cols-3 gap-6">
+    <div class="academic-card p-5">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#C6BFA9]">
+        <h3 class="font-serif text-lg text-[#193653]">Recent Students</h3>
+        <a href="{% url 'accounts:admin_students_list' %}" class="text-xs text-[#397B70] hover:underline">View all</a>
+      </div>
+      <div class="space-y-2.5">
+        {% for sp in recent_students %}
+          <div class="flex items-center justify-between text-xs py-1.5">
+            <div>
+              <p class="font-semibold text-[#193653]">{{ sp.user.get_full_name }}</p>
+              <p class="text-[#738092]">{{ sp.enrollment_number }} &middot; Sem {{ sp.semester }}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-[#F7F5EF] border border-[#C6BFA9] text-[#738092]">{{ sp.department|truncatechars:14 }}</span>
+          </div>
+        {% empty %}
+          <p class="text-xs text-[#738092]">No students registered yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="academic-card p-5">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#C6BFA9]">
+        <h3 class="font-serif text-lg text-[#193653]">Recent Faculty</h3>
+        <a href="{% url 'accounts:admin_teachers_list' %}" class="text-xs text-[#397B70] hover:underline">View all</a>
+      </div>
+      <div class="space-y-2.5">
+        {% for tp in recent_teachers %}
+          <div class="flex items-center justify-between text-xs py-1.5">
+            <div>
+              <p class="font-semibold text-[#193653]">{{ tp.user.get_full_name }}</p>
+              <p class="text-[#738092]">{{ tp.faculty_id }} &middot; {{ tp.designation }}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-[#397B70]/10 text-[#397B70]">Active</span>
+          </div>
+        {% empty %}
+          <p class="text-xs text-[#738092]">No faculty registered yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="academic-card p-5">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#C6BFA9]">
+        <h3 class="font-serif text-lg text-[#193653]">Active Subjects</h3>
+        <a href="{% url 'academics:admin_subjects' %}" class="text-xs text-[#397B70] hover:underline">Directory</a>
+      </div>
+      <div class="space-y-2.5">
+        {% for sub in active_subjects %}
+          <div class="flex items-center justify-between text-xs py-1.5">
+            <div class="min-w-0 pr-2">
+              <p class="font-semibold text-[#193653] truncate">{{ sub.name }}</p>
+              <p class="text-[#738092] font-mono">{{ sub.subject_code }}</p>
+            </div>
+            <span class="text-[#397B70] font-semibold shrink-0">{{ sub.total_questions|default:sub.get_questions_count }} Qs</span>
+          </div>
+        {% empty %}
+          <p class="text-xs text-[#738092]">No subjects created yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const series = {{ activity_series_json|safe }};
+  const ctx = document.getElementById('adminActivityChart');
+  if (ctx && series) {
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: series.labels.length ? series.labels : ['Current'],
+        datasets: [
+          { label: 'Questions', data: series.questions.length ? series.questions : [{{ total_questions }}], backgroundColor: '#193653', borderRadius: 6 },
+          { label: 'Answers', data: series.answers.length ? series.answers : [{{ total_answers }}], backgroundColor: '#397B70', borderRadius: 6 },
+          { label: 'Study Notes', data: series.resources.length ? series.resources : [{{ total_notes }}], backgroundColor: '#C39A58', borderRadius: 6 },
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: { y: { beginAtZero: true, grid: { color: '#E9E7E0' } }, x: { grid: { display: false } } }
+      }
+    });
+  }
+</script>
+{% endblock %}

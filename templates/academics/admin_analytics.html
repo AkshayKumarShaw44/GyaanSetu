@@ -1,0 +1,138 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Platform Analytics &amp; Reports — GyaanSetu{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="font-serif text-3xl text-[#193653]">Institutional Analytics &amp; Reports</h1>
+    <p class="text-sm text-[#738092] mt-1">Aggregated via Django ORM (<code class="font-mono text-xs">annotate/Count/Sum/Avg</code>) and MongoDB aggregation pipelines.</p>
+  </div>
+
+  <!-- Aggregate Summary Cards -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="academic-card p-4">
+      <p class="text-xs text-[#738092]">Resolution Rate</p>
+      <p class="font-serif text-3xl text-[#39785B] mt-1">{{ resolution_rate }}%</p>
+      <p class="text-[11px] text-[#738092] mt-0.5">{{ resolved_questions }} of {{ total_questions }} solved</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs text-[#738092]">Total Question Views</p>
+      <p class="font-serif text-3xl text-[#193653] mt-1">{{ platform_agg.total_views }}</p>
+      <p class="text-[11px] text-[#738092] mt-0.5">Avg {{ platform_agg.avg_views }} views/question</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs text-[#738092]">Total Material Downloads</p>
+      <p class="font-serif text-3xl text-[#397B70] mt-1">{{ platform_agg.total_downloads }}</p>
+      <p class="text-[11px] text-[#738092] mt-0.5">Avg {{ platform_agg.avg_downloads }} downloads/note</p>
+    </div>
+    <div class="academic-card p-4">
+      <p class="text-xs text-[#738092]">Question Upvotes</p>
+      <p class="font-serif text-3xl text-[#C39A58] mt-1">{{ platform_agg.total_question_upvotes }}</p>
+    </div>
+  </div>
+
+  <!-- Monthly Trend Chart -->
+  <div class="academic-card p-6">
+    <h2 class="font-serif text-xl text-[#193653] mb-4">Monthly Academic Activity</h2>
+    <div class="h-72">
+      <canvas id="analyticsMonthlyChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Rankings Tables -->
+  <div class="grid lg:grid-cols-2 gap-6">
+    <section class="academic-card p-5">
+      <h2 class="font-serif text-xl text-[#193653] mb-3 pb-2 border-b border-[#C6BFA9]">Most Active Faculty (PyMongo Pipeline)</h2>
+      <div class="space-y-2.5">
+        {% for t in active_teachers %}
+          <div class="flex items-center justify-between text-xs py-2 border-b border-[#C6BFA9]/60 last:border-0">
+            <div>
+              <p class="font-semibold text-[#193653]">{{ t.full_name }}</p>
+              <p class="text-[#738092]">@{{ t.username }}</p>
+            </div>
+            <div class="text-right">
+              <span class="font-semibold text-[#397B70] block">{{ t.total_answers }} answers</span>
+              <span class="text-[#738092]">{{ t.verified_count }} verified</span>
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-xs text-[#738092]">No faculty answer activity yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="academic-card p-5">
+      <h2 class="font-serif text-xl text-[#193653] mb-3 pb-2 border-b border-[#C6BFA9]">Most Active Students</h2>
+      <div class="space-y-2.5">
+        {% for s in active_students %}
+          <div class="flex items-center justify-between text-xs py-2 border-b border-[#C6BFA9]/60 last:border-0">
+            <div>
+              <a href="{% url 'accounts:student_public_profile' s.user.username %}" class="font-semibold text-[#193653] hover:underline">{{ s.user.get_full_name }}</a>
+              <p class="text-[#738092]">{{ s.questions_count }} Qs &middot; {{ s.answers_count }} Ans &middot; {{ s.notes_count }} Notes</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-[#C39A58]/15 text-[#9c7636] font-semibold">{{ s.reputation }} pts</span>
+          </div>
+        {% empty %}
+          <p class="text-xs text-[#738092]">No student activity yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="academic-card p-5">
+      <h2 class="font-serif text-xl text-[#193653] mb-3 pb-2 border-b border-[#C6BFA9]">Most Viewed Questions</h2>
+      <div class="space-y-2.5">
+        {% for q in most_viewed_questions %}
+          <a href="{% url 'academics:question_detail' q.id %}" class="flex items-center justify-between text-xs py-2 border-b border-[#C6BFA9]/60 last:border-0 hover:text-[#397B70]">
+            <span class="font-medium text-[#193653] truncate pr-3">{{ q.title }}</span>
+            <span class="font-mono font-semibold text-[#738092] shrink-0">{{ q.views }} views</span>
+          </a>
+        {% empty %}
+          <p class="text-xs text-[#738092]">No questions yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="academic-card p-5">
+      <h2 class="font-serif text-xl text-[#193653] mb-3 pb-2 border-b border-[#C6BFA9]">Most Downloaded Notes</h2>
+      <div class="space-y-2.5">
+        {% for res in most_downloaded_notes %}
+          <a href="{% url 'resources:resource_detail' res.id %}" class="flex items-center justify-between text-xs py-2 border-b border-[#C6BFA9]/60 last:border-0 hover:text-[#397B70]">
+            <span class="font-medium text-[#193653] truncate pr-3">{{ res.title }}</span>
+            <span class="font-mono font-semibold text-[#397B70] shrink-0">{{ res.download_count }} downloads</span>
+          </a>
+        {% empty %}
+          <p class="text-xs text-[#738092]">No study materials downloaded yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  const mSeries = {{ monthly_series_json|safe }};
+  const mCtx = document.getElementById('analyticsMonthlyChart');
+  if (mCtx && mSeries) {
+    new Chart(mCtx, {
+      type: 'line',
+      data: {
+        labels: mSeries.labels.length ? mSeries.labels : ['Current'],
+        datasets: [
+          { label: 'Questions', data: mSeries.questions, borderColor: '#193653', backgroundColor: 'rgba(25,54,83,0.08)', tension: 0.3, fill: true },
+          { label: 'Answers', data: mSeries.answers, borderColor: '#397B70', backgroundColor: 'rgba(57,123,112,0.08)', tension: 0.3, fill: true },
+          { label: 'Study Notes', data: mSeries.resources, borderColor: '#C39A58', backgroundColor: 'rgba(195,154,88,0.08)', tension: 0.3, fill: true },
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  }
+</script>
+{% endblock %}

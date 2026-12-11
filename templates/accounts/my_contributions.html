@@ -1,0 +1,72 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}My Contributions — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl text-[#193653]">My Academic Contributions</h1>
+      <p class="text-sm text-[#738092] mt-1">Track your questions, answers, uploaded study notes, and earned reputation ({{ reputation }} pts).</p>
+    </div>
+    <a href="{% url 'academics:leaderboard' %}" class="btn-secondary px-4 py-2 text-xs">
+      <i data-lucide="trophy" class="w-3.5 h-3.5 text-[#C39A58]"></i> View Leaderboard
+    </a>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-6">
+    <!-- Questions -->
+    <section class="academic-card p-5">
+      <h2 class="font-serif text-xl text-[#193653] mb-4">Questions Asked ({{ questions|length }})</h2>
+      <div class="space-y-2.5">
+        {% for q in questions %}
+          <a href="{% url 'academics:question_detail' q.id %}" class="block p-3 rounded-none border border-[#C6BFA9] hover:bg-[#F7F5EF]/60">
+            <p class="text-sm font-medium text-[#193653]">{{ q.title }}</p>
+            <p class="text-xs text-[#738092] mt-1">{{ q.subject.subject_code }} &middot; {{ q.get_status_display }}</p>
+          </a>
+        {% empty %}
+          <p class="text-sm text-[#738092]">No questions posted yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Answers -->
+    <section class="academic-card p-5">
+      <h2 class="font-serif text-xl text-[#193653] mb-4">Answers Contributed ({{ answers|length }})</h2>
+      <div class="space-y-2.5">
+        {% for ans in answers %}
+          <a href="{% url 'academics:question_detail' ans.question.id %}#answer-{{ ans.id }}" class="block p-3 rounded-none border border-[#C6BFA9] hover:bg-[#F7F5EF]/60">
+            <p class="text-sm font-medium text-[#193653] truncate">{{ ans.question.title }}</p>
+            <div class="flex items-center gap-2 text-xs text-[#738092] mt-1">
+              <span>{{ ans.upvotes_count }} upvotes</span>
+              {% if ans.is_faculty_verified %}<span class="text-[#397B70] font-semibold">&middot; Verified</span>{% endif %}
+              {% if ans.is_accepted %}<span class="text-[#39785B] font-semibold">&middot; Accepted</span>{% endif %}
+            </div>
+          </a>
+        {% empty %}
+          <p class="text-sm text-[#738092]">No answers contributed yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Notes -->
+    <section class="academic-card p-5">
+      <h2 class="font-serif text-xl text-[#193653] mb-4">Study Materials ({{ resources|length }})</h2>
+      <div class="space-y-2.5">
+        {% for res in resources %}
+          <a href="{% url 'resources:resource_detail' res.id %}" class="block p-3 rounded-none border border-[#C6BFA9] hover:bg-[#F7F5EF]/60">
+            <p class="text-sm font-medium text-[#193653] truncate">{{ res.title }}</p>
+            <p class="text-xs mt-1
+              {% if res.verification_status == 'approved' %}text-[#39785B]
+              {% elif res.verification_status == 'rejected' %}text-[#B65353]
+              {% else %}text-[#B8863B]{% endif %} font-medium">
+              {{ res.get_verification_status_display }} &middot; {{ res.download_count }} downloads
+            </p>
+          </a>
+        {% empty %}
+          <p class="text-sm text-[#738092]">No study materials uploaded yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

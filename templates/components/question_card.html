@@ -1,0 +1,80 @@
+{% load gyaansetu_tags %}
+<article class="academic-card p-5 flex flex-col sm:flex-row gap-4 sm:gap-5">
+  <!-- Metrics Column -->
+  <div class="flex sm:flex-col items-center sm:items-end justify-start gap-3 sm:gap-2 sm:w-20 shrink-0 text-xs">
+    <div class="flex sm:flex-col items-center sm:items-end gap-1 px-2.5 py-1.5 rounded-none bg-[#F7F5EF] border border-[#C6BFA9] w-auto sm:w-full text-center sm:text-right">
+      <span class="font-semibold text-sm text-[#193653]">{{ question.upvotes_count }}</span>
+      <span class="text-[11px] text-[#738092]">votes</span>
+    </div>
+    <div class="flex sm:flex-col items-center sm:items-end gap-1 px-2.5 py-1.5 rounded-none border w-auto sm:w-full text-center sm:text-right
+      {% if question.status == 'resolved' %}bg-[#39785B]/10 border-[#39785B]/30 text-[#39785B]
+      {% elif question.get_answers_count > 0 %}bg-[#397B70]/8 border-[#397B70]/25 text-[#397B70]
+      {% else %}bg-white border-[#C6BFA9] text-[#738092]{% endif %}">
+      <span class="font-semibold text-sm">{{ question.get_answers_count }}</span>
+      <span class="text-[11px]">answer{{ question.get_answers_count|pluralize }}</span>
+    </div>
+    <span class="text-[11px] text-[#738092] hidden sm:inline">{{ question.views }} views</span>
+  </div>
+
+  <!-- Question Content -->
+  <div class="flex-1 min-w-0">
+    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+      <a href="{% url 'academics:subject_detail' question.subject.id %}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-none bg-[#193653]/6 text-[#193653] text-xs font-medium hover:bg-[#193653]/12 transition">
+        {{ question.subject.subject_code }} &middot; {{ question.subject.name }}
+      </a>
+      {% if question.status == 'resolved' %}
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#39785B]/12 text-[#39785B] text-[11px] font-semibold">
+          <i data-lucide="check-circle-2" class="w-3 h-3"></i> Solved
+        </span>
+      {% elif question.status == 'closed' %}
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#B65353]/10 text-[#B65353] text-[11px] font-semibold">
+          <i data-lucide="lock" class="w-3 h-3"></i> Locked
+        </span>
+      {% endif %}
+      {% if question.has_verified_answer %}
+        <span class="badge-faculty-verified">
+          <i data-lucide="shield-check" class="w-3 h-3"></i> Verified by Faculty
+        </span>
+      {% elif question.has_teacher_answer %}
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#294C68]/10 text-[#294C68] text-[11px] font-semibold">
+          <i data-lucide="graduation-cap" class="w-3 h-3"></i> Faculty Answered
+        </span>
+      {% endif %}
+      {% if question.is_pinned %}
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#C39A58]/15 text-[#9c7636] text-[11px] font-semibold">
+          <i data-lucide="pin" class="w-3 h-3"></i> Pinned
+        </span>
+      {% endif %}
+    </div>
+
+    <h3 class="font-serif text-lg sm:text-xl text-[#193653] leading-snug mb-1.5">
+      <a href="{% url 'academics:question_detail' question.id %}" class="hover:text-[#397B70] transition">{{ question.title }}</a>
+    </h3>
+
+    <p class="text-sm text-[#738092] line-clamp-2 mb-3 leading-relaxed">
+      {{ question.description|truncatewords:32 }}
+    </p>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#C6BFA9]/70">
+      <div class="flex flex-wrap gap-1.5">
+        {% for tag in question.get_tags_list %}
+          <a href="{% url 'academics:question_list' %}?tag={{ tag|urlencode }}" class="px-2 py-0.5 rounded-none bg-[#F7F5EF] border border-[#C6BFA9] text-[11px] font-mono text-[#294C68] hover:border-[#193653]/30 transition">
+            #{{ tag }}
+          </a>
+        {% endfor %}
+      </div>
+
+      <div class="flex items-center gap-2 text-xs text-[#738092] ml-auto">
+        {% if question.author.is_teacher %}
+          <a href="{% url 'accounts:teacher_public_profile' question.author.username %}" class="font-medium text-[#193653] hover:underline">{{ question.author.get_full_name }}</a>
+        {% elif question.author.is_student %}
+          <a href="{% url 'accounts:student_public_profile' question.author.username %}" class="font-medium text-[#25364A] hover:underline">{{ question.author.get_full_name }}</a>
+        {% else %}
+          <span class="font-medium text-[#25364A]">{{ question.author.get_full_name }}</span>
+        {% endif %}
+        <span>&middot;</span>
+        <span>{{ question.created_at|timesince }} ago</span>
+      </div>
+    </div>
+  </div>
+</article>

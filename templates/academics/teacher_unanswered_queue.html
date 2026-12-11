@@ -1,0 +1,33 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Unanswered Questions Queue — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl text-[#193653]">Unanswered Doubts Queue ({{ queue_count }})</h1>
+      <p class="text-sm text-[#738092] mt-1">Student questions in your assigned subjects awaiting an initial explanation.</p>
+    </div>
+    <form method="get" class="flex items-center gap-2">
+      <select name="subject" onchange="this.form.submit()" class="px-3.5 py-2 rounded-none border border-[#C6BFA9] text-xs bg-white">
+        <option value="">My Assigned Subjects</option>
+        {% for sub in all_subjects %}
+          <option value="{{ sub.id }}" {% if selected_subject == sub.id|stringformat:"s" %}selected{% endif %}>{{ sub.subject_code }} — {{ sub.name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  <div class="space-y-4">
+    {% for question in unanswered_questions %}
+      {% include 'components/question_card.html' %}
+    {% empty %}
+      <div class="academic-card p-10 text-center">
+        <i data-lucide="check-circle-2" class="w-10 h-10 text-[#39785B]/60 mx-auto mb-3"></i>
+        <h3 class="font-serif text-xl text-[#193653]">Queue Clear!</h3>
+        <p class="text-sm text-[#738092] mt-1">All student questions in this scope have received responses.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

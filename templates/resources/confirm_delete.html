@@ -1,0 +1,19 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Confirm File Deletion — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto py-10">
+  <div class="academic-card p-7 text-center">
+    <div class="w-12 h-12 rounded-none bg-[#B65353]/12 text-[#B65353] flex items-center justify-center mx-auto mb-4">
+      <i data-lucide="file-x" class="w-6 h-6"></i>
+    </div>
+    <h1 class="font-serif text-2xl text-[#193653] mb-2">Remove Study Material?</h1>
+    <p class="text-sm text-[#738092] mb-6">You are about to remove <strong>{{ object.title }}</strong> from GyaanSetu.</p>
+    <form method="post" class="flex justify-center gap-3">
+      {% csrf_token %}
+      <a href="{% url 'resources:resource_detail' object.id %}" class="btn-secondary px-4 py-2 text-sm">Cancel</a>
+      <button type="submit" class="px-5 py-2 rounded-none bg-[#B65353] text-white text-sm font-medium">Delete Document</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

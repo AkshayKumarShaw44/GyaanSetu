@@ -1,0 +1,58 @@
+<!-- Content Moderation Report Modal -->
+<div id="report-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#193653]/40 backdrop-blur-[2px] p-4">
+  <div class="academic-card max-w-md w-full p-6 shadow-xl">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-none bg-[#B8863B]/15 text-[#B8863B] flex items-center justify-center">
+          <i data-lucide="flag" class="w-4 h-4"></i>
+        </div>
+        <h3 class="font-serif text-xl text-[#193653]">Report Academic Content</h3>
+      </div>
+      <button type="button" onclick="closeReportModal()" class="text-[#738092] hover:text-[#25364A]">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <form action="{% url 'core:submit_report' %}" method="post" class="space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="target_type" id="report-target-type">
+      <input type="hidden" name="target_id" id="report-target-id">
+
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">Reason for Report</label>
+        <select name="reason" required class="w-full px-3.5 py-2.5 rounded-none border border-[#C6BFA9] text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#193653]">
+          <option value="incorrect">Academically Incorrect or Misleading</option>
+          <option value="spam">Spam or Promotional</option>
+          <option value="inappropriate">Inappropriate or Offensive Content</option>
+          <option value="copyright">Copyright or Plagiarism Concern</option>
+          <option value="other">Other Policy Violation</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">Additional Details</label>
+        <textarea name="description" rows="3" required placeholder="Briefly explain the issue for our faculty and administrators..." class="w-full px-3.5 py-2.5 rounded-none border border-[#C6BFA9] text-sm focus:outline-none focus:ring-2 focus:ring-[#193653]"></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeReportModal()" class="btn-secondary px-4 py-2 text-sm">Cancel</button>
+        <button type="submit" class="btn-primary px-4 py-2 text-sm">Submit Report</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function openReportModal(targetType, targetId) {
+    document.getElementById('report-target-type').value = targetType;
+    document.getElementById('report-target-id').value = targetId;
+    const modal = document.getElementById('report-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+  function closeReportModal() {
+    const modal = document.getElementById('report-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+</script>

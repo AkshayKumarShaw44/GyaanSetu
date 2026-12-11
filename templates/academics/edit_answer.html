@@ -1,0 +1,27 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Edit Answer — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+  <div>
+    <a href="{% url 'academics:question_detail' answer.question.id %}" class="text-xs font-medium text-[#738092] hover:text-[#193653] inline-flex items-center gap-1 mb-2">
+      <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Question
+    </a>
+    <h1 class="font-serif text-3xl text-[#193653]">Edit Academic Answer</h1>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="academic-card p-6 space-y-4">
+    {% csrf_token %}
+    {% for field in form %}
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-[#738092] mb-1.5">{{ field.label }}</label>
+        {{ field }}
+      </div>
+    {% endfor %}
+    <div class="flex justify-end gap-3 pt-3 border-t border-[#C6BFA9]">
+      <a href="{% url 'academics:question_detail' answer.question.id %}" class="btn-secondary px-4 py-2 text-sm">Cancel</a>
+      <button type="submit" class="btn-primary px-5 py-2 text-sm">Save Changes</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

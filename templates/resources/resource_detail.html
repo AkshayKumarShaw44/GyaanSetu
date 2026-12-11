@@ -1,0 +1,179 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}{{ resource.title }} — Study Material — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="grid lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-8 space-y-6">
+    <!-- Metadata & Actions Card -->
+    <div class="academic-card p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="{% url 'academics:subject_detail' resource.subject.id %}" class="px-2.5 py-1 rounded-none bg-[#193653]/8 text-[#193653] font-mono text-xs font-semibold">
+            {{ resource.subject.subject_code }} &middot; {{ resource.subject.name }}
+          </a>
+          <span class="px-2.5 py-1 rounded-none bg-[#F7F5EF] border border-[#C6BFA9] text-xs text-[#25364A]">{{ resource.get_resource_type_display }}</span>
+          {% if resource.verification_status == 'approved' %}
+            <span class="badge-faculty-verified"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Verified by Faculty</span>
+          {% elif resource.verification_status == 'pending' %}
+            <span class="px-2.5 py-1 rounded-full bg-[#B8863B]/15 text-[#916d2f] text-xs font-semibold">Pending Review</span>
+          {% else %}
+            <span class="px-2.5 py-1 rounded-full bg-[#B65353]/12 text-[#B65353] text-xs font-semibold">{{ resource.get_verification_status_display }}</span>
+          {% endif %}
+        </div>
+
+        <span class="text-xs text-[#738092]">{{ resource.created_at|date:"M d, Y" }}</span>
+      </div>
+
+      <h1 class="font-serif text-2xl sm:text-3xl text-[#193653]">{{ resource.title }}</h1>
+      <p class="text-sm text-[#25364A] leading-relaxed">{{ resource.description|default:"Academic study resource uploaded for coursework reference." }}</p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F7F5EF]/70 p-4 rounded-none border border-[#C6BFA9] text-xs">
+        <div><span class="text-[#738092] block">Author</span><strong class="text-[#193653]">{{ resource.uploaded_by.get_full_name }}</strong></div>
+        <div><span class="text-[#738092] block">Semester / Unit</span><strong class="text-[#193653]">Sem {{ resource.semester }} &middot; {{ resource.unit }}</strong></div>
+        <div><span class="text-[#738092] block">File Size</span><strong class="text-[#193653]">{{ resource.formatted_size }}</strong></div>
+        <div><span class="text-[#738092] block">Downloads</span><strong class="text-[#397B70]">{{ resource.download_count }}</strong></div>
+      </div>
+
+      {% if resource.verification_note %}
+        <div class="p-3.5 rounded-none bg-[#397B70]/8 border border-[#397B70]/20 text-xs text-[#25364A]">
+          <strong class="text-[#397B70]">Faculty Review Note:</strong> {{ resource.verification_note }}
+          {% if resource.verified_by %} &mdash; <em>{{ resource.verified_by.get_full_name }}</em>{% endif %}
+        </div>
+      {% endif %}
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#C6BFA9]">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a href="{% url 'resources:download_resource' resource.id %}" class="btn-primary px-5 py-2.5 text-sm">
+            <i data-lucide="download" class="w-4 h-4"></i> Download File
+          </a>
+          {% if resource.is_pdf %}
+            <a href="{% url 'resources:pdf_preview' resource.id %}" class="btn-secondary px-4 py-2.5 text-sm">
+              <i data-lucide="eye" class="w-4 h-4"></i> Fullscreen PDF Reader
+            </a>
+          {% endif %}
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="vote-btn-resource-{{ resource.id }}" onclick="handleVote('resource', '{{ resource.id }}')" type="button"
+            class="px-3 py-2 rounded-none border text-xs font-medium inline-flex items-center gap-1.5
+            {% if has_upvoted %}text-teal-600 bg-teal-50 border-teal-300{% else %}border-[#C6BFA9] text-[#25364A] hover:bg-[#F7F5EF]{% endif %}">
+            <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i>
+            <span id="vote-count-resource-{{ resource.id }}">{{ resource.upvotes_count }}</span>
+          </button>
+
+          <button id="bookmark-btn-resource-{{ resource.id }}" onclick="handleBookmark('resource', '{{ resource.id }}')" type="button"
+            class="p-2 rounded-none border border-[#C6BFA9] {% if is_bookmarked %}text-amber-600 bg-amber-50{% else %}text-[#738092] hover:text-[#193653]{% endif %}" title="Bookmark">
+            <i data-lucide="bookmark" class="w-4 h-4"></i>
+          </button>
+
+          {% if user.is_authenticated %}
+            <button type="button" onclick="openReportModal('resource', '{{ resource.id }}')" class="p-2 rounded-none border border-[#C6BFA9] text-[#738092] hover:text-[#B65353]" title="Report">
+              <i data-lucide="flag" class="w-4 h-4"></i>
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Embedded PDF.js Preview -->
+    {% if resource.is_pdf %}
+      <div class="academic-card overflow-hidden">
+        <div class="px-5 py-3 border-b border-[#C6BFA9] bg-[#F7F5EF]/60 flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#193653]">Interactive PDF Preview</span>
+          <div class="flex items-center gap-2 text-xs">
+            <button type="button" id="inline-prev" class="px-2.5 py-1 rounded border border-[#C6BFA9] bg-white hover:bg-[#F7F5EF]">Prev</button>
+            <span class="text-[#738092]">Page <span id="inline-page-num">1</span> / <span id="inline-page-count">-</span></span>
+            <button type="button" id="inline-next" class="px-2.5 py-1 rounded border border-[#C6BFA9] bg-white hover:bg-[#F7F5EF]">Next</button>
+          </div>
+        </div>
+        <div class="p-4 bg-[#E9E7E0]/40 flex justify-center overflow-x-auto min-h-[420px]">
+          <canvas id="inline-pdf-canvas" class="shadow-md bg-white max-w-full"></canvas>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Right Sidebar: Faculty Approval & Related Resources -->
+  <aside class="lg:col-span-4 space-y-5">
+    {% if can_verify and resource.verification_status == 'pending' %}
+      <div class="academic-card p-5 space-y-3 border-l-4 border-l-[#397B70]">
+        <h3 class="font-serif text-lg text-[#193653]">Faculty Verification Action</h3>
+        <form action="{% url 'resources:verify_resource' resource.id %}" method="post" class="space-y-2.5">
+          {% csrf_token %}
+          <textarea name="verification_note" rows="2" placeholder="Verification note for students..." class="w-full px-3 py-2 rounded-none border border-[#C6BFA9] text-xs"></textarea>
+          <button type="submit" class="btn-teal w-full py-2 text-xs">Approve &amp; Publish Notes</button>
+        </form>
+        <form action="{% url 'resources:reject_resource' resource.id %}" method="post" class="space-y-2 pt-2 border-t border-[#C6BFA9]">
+          {% csrf_token %}
+          <input type="text" name="rejection_note" placeholder="Rejection reason..." class="w-full px-3 py-1.5 rounded-none border border-[#C6BFA9] text-xs">
+          <button type="submit" class="w-full py-2 rounded-none bg-[#B65353]/10 text-[#B65353] text-xs font-medium hover:bg-[#B65353]/20">Reject Submission</button>
+        </form>
+      </div>
+    {% endif %}
+
+    {% if user == resource.uploaded_by or user.is_admin_user %}
+      <div class="academic-card p-5 space-y-2">
+        <h3 class="font-serif text-lg text-[#193653]">Manage Document</h3>
+        <a href="{% url 'resources:delete_resource' resource.id %}" class="w-full py-2 rounded-none border border-[#B65353]/30 text-[#B65353] text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-[#B65353]/8">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove Document
+        </a>
+      </div>
+    {% endif %}
+
+    <div class="academic-card p-5">
+      <h3 class="font-serif text-lg text-[#193653] mb-3">Related Study Materials</h3>
+      <div class="space-y-2.5">
+        {% for rel in related_resources %}
+          <a href="{% url 'resources:resource_detail' rel.id %}" class="block p-3 rounded-none border border-[#C6BFA9] hover:bg-[#F7F5EF]/60 transition">
+            <p class="text-xs font-semibold text-[#193653]">{{ rel.title }}</p>
+            <p class="text-[11px] text-[#738092] mt-1">{{ rel.unit }} &middot; {{ rel.download_count }} downloads</p>
+          </a>
+        {% empty %}
+          <p class="text-xs text-[#738092]">No other study notes in this subject yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </aside>
+</div>
+
+{% if resource.is_pdf %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const url = "{{ resource.file.url }}";
+  let pdfDoc = null, pageNum = 1, canvas = document.getElementById('inline-pdf-canvas'), ctx = canvas.getContext('2d');
+
+  function renderPage(num) {
+    pdfDoc.getPage(num).then(page => {
+      const viewport = page.getViewport({ scale: 1.25 });
+      canvas.height = viewport.height;
+      canvas.width = viewport.width;
+      page.render({ canvasContext: ctx, viewport: viewport });
+      document.getElementById('inline-page-num').textContent = num;
+    });
+  }
+
+  pdfjsLib.getDocument(url).promise.then(doc => {
+    pdfDoc = doc;
+    document.getElementById('inline-page-count').textContent = doc.numPages;
+    renderPage(pageNum);
+  }).catch(() => {
+    canvas.parentElement.innerHTML = '<p class="text-xs text-[#738092] py-10">Unable to render PDF preview inline. Use Download File above.</p>';
+  });
+
+  document.getElementById('inline-prev')?.addEventListener('click', () => {
+    if (pageNum <= 1) return;
+    pageNum--;
+    renderPage(pageNum);
+  });
+  document.getElementById('inline-next')?.addEventListener('click', () => {
+    if (!pdfDoc || pageNum >= pdfDoc.numPages) return;
+    pageNum++;
+    renderPage(pageNum);
+  });
+</script>
+{% endif %}
+
+{% include 'components/report_modal.html' %}
+{% endblock %}

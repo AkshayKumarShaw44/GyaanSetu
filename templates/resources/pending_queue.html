@@ -1,0 +1,46 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Resource Approval Queue — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="font-serif text-3xl text-[#193653]">Study Material Verification Queue ({{ total_pending }})</h1>
+    <p class="text-sm text-[#738092] mt-1">Verify student-submitted lecture notes and reference files before publishing to the university library.</p>
+  </div>
+
+  <div class="space-y-4">
+    {% for res in pending_resources %}
+      <div class="academic-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1 flex-1">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-mono font-semibold text-[#193653] bg-[#193653]/8 px-2 py-0.5 rounded">{{ res.subject.subject_code }}</span>
+            <span class="text-[#738092]">Sem {{ res.semester }} &middot; {{ res.unit }} &middot; {{ res.formatted_size }}</span>
+          </div>
+          <h3 class="font-serif text-xl text-[#193653]">
+            <a href="{% url 'resources:resource_detail' res.id %}" class="hover:underline">{{ res.title }}</a>
+          </h3>
+          <p class="text-xs text-[#738092]">Submitted by <strong>{{ res.uploaded_by.get_full_name }}</strong> &middot; {{ res.created_at|timesince }} ago</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <a href="{% url 'resources:resource_detail' res.id %}" class="btn-secondary px-3.5 py-2 text-xs">Inspect Document</a>
+          <form action="{% url 'resources:verify_resource' res.id %}" method="post" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="btn-teal px-4 py-2 text-xs">Approve &amp; Verify</button>
+          </form>
+          <form action="{% url 'resources:reject_resource' res.id %}" method="post" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="px-3.5 py-2 rounded-none bg-[#B65353]/10 text-[#B65353] text-xs font-medium hover:bg-[#B65353]/20">Reject</button>
+          </form>
+        </div>
+      </div>
+    {% empty %}
+      <div class="academic-card p-10 text-center">
+        <i data-lucide="check-circle-2" class="w-10 h-10 text-[#39785B]/60 mx-auto mb-3"></i>
+        <h3 class="font-serif text-xl text-[#193653]">All Submissions Reviewed</h3>
+        <p class="text-sm text-[#738092] mt-1">There are no pending student uploads awaiting approval.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

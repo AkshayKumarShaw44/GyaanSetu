@@ -1,0 +1,75 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Admin Study Materials — GyaanSetu{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl text-[#193653]">Study Materials Management ({{ total_count }})</h1>
+      <p class="text-sm text-[#738092] mt-1">Approve, reject, mark official, or remove academic files across all courses.</p>
+    </div>
+    <div class="flex gap-2 text-xs">
+      <a href="?status=all" class="px-3 py-2 rounded-none border {% if status_filter == 'all' %}bg-[#193653] text-white border-[#193653]{% else %}bg-white border-[#C6BFA9]{% endif %}">All</a>
+      <a href="?status=pending" class="px-3 py-2 rounded-none border {% if status_filter == 'pending' %}bg-[#193653] text-white border-[#193653]{% else %}bg-white border-[#C6BFA9]{% endif %}">Pending</a>
+      <a href="?status=approved" class="px-3 py-2 rounded-none border {% if status_filter == 'approved' %}bg-[#193653] text-white border-[#193653]{% else %}bg-white border-[#C6BFA9]{% endif %}">Approved</a>
+      <a href="?status=rejected" class="px-3 py-2 rounded-none border {% if status_filter == 'rejected' %}bg-[#193653] text-white border-[#193653]{% else %}bg-white border-[#C6BFA9]{% endif %}">Rejected</a>
+    </div>
+  </div>
+
+  <div class="academic-card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead class="bg-[#F7F5EF] border-b border-[#C6BFA9] text-xs uppercase tracking-wider text-[#738092]">
+          <tr>
+            <th class="px-5 py-3.5 font-semibold">Document Title</th>
+            <th class="px-5 py-3.5 font-semibold">Subject</th>
+            <th class="px-5 py-3.5 font-semibold">Uploader</th>
+            <th class="px-5 py-3.5 font-semibold">Status</th>
+            <th class="px-5 py-3.5 font-semibold">Downloads</th>
+            <th class="px-5 py-3.5 font-semibold text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E9E7E0]">
+          {% for res in resources %}
+            <tr class="hover:bg-[#F7F5EF]/50">
+              <td class="px-5 py-3.5">
+                <a href="{% url 'resources:resource_detail' res.id %}" class="font-semibold text-[#193653] hover:underline">{{ res.title }}</a>
+                <span class="text-xs text-[#738092] block">{{ res.unit }} &middot; {{ res.formatted_size }}</span>
+              </td>
+              <td class="px-5 py-3.5 font-mono text-xs text-[#397B70]">{{ res.subject.subject_code }}</td>
+              <td class="px-5 py-3.5 text-xs text-[#25364A]">{{ res.uploaded_by.get_full_name }}</td>
+              <td class="px-5 py-3.5 text-xs">
+                <span class="px-2.5 py-0.5 rounded-full font-semibold
+                  {% if res.verification_status == 'approved' %}bg-[#39785B]/12 text-[#39785B]
+                  {% elif res.verification_status == 'pending' %}bg-[#B8863B]/15 text-[#916d2f]
+                  {% else %}bg-[#B65353]/12 text-[#B65353]{% endif %}">
+                  {{ res.get_verification_status_display }}
+                </span>
+                {% if res.is_official %}<span class="ml-1 text-[11px] font-semibold text-[#193653]">(Official)</span>{% endif %}
+              </td>
+              <td class="px-5 py-3.5 text-xs font-mono text-[#25364A]">{{ res.download_count }}</td>
+              <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
+                <form action="{% url 'resources:admin_toggle_official' res.id %}" method="post" class="inline">
+                  {% csrf_token %}
+                  <button type="submit" class="px-2.5 py-1 rounded-none border border-[#C6BFA9] text-xs font-medium text-[#193653] hover:bg-[#F7F5EF]">
+                    {% if res.is_official %}Unmark Official{% else %}Mark Official{% endif %}
+                  </button>
+                </form>
+                {% if res.verification_status == 'pending' %}
+                  <form action="{% url 'resources:verify_resource' res.id %}" method="post" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="px-2.5 py-1 rounded-none bg-[#397B70] text-white text-xs font-medium">Approve</button>
+                  </form>
+                {% endif %}
+                <a href="{% url 'resources:delete_resource' res.id %}" class="px-2.5 py-1 rounded-none border border-[#C6BFA9] text-xs text-[#B65353]">Delete</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="px-5 py-10 text-center text-sm text-[#738092]">No study materials found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
